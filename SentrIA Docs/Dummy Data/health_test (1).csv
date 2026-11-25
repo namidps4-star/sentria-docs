@@ -1,0 +1,23 @@
+medicine_name,stock_qty,min_stock,sales_last_30_days,supplier_lead_days,supplier_name,batch_number,category,critical_medicine,unit_cost,currency,fridge_temp,expiry_date,last_sale_date
+Paracetamol 500mg,200,50,60,7,PharmaDis,B1001,Antalgique,False,1.5,EUR,,2027-06-01,2026-09-20
+Insuline Rapide,5,20,30,5,PharmaDis,B1002,Insuline,True,12.0,EUR,4.0,2027-01-01,2026-09-25
+Ibuprofene 400mg,25,20,15,7,PharmaDis,B1003,Antalgique,False,2.0,EUR,,2027-03-01,2026-09-20
+Amoxicilline 500mg,80,10,300,10,PharmaDis,B1004,Antibiotique,False,3.0,EUR,,2027-05-01,2026-09-22
+Vaccin Grippe,150,20,10,7,PharmaDis,B1005,Vaccin,True,8.0,EUR,9.5,2026-12-01,2026-09-24
+Sirop Toux,40,10,5,7,PharmaDis,B1006,Antitussif,False,4.0,EUR,,2026-08-01,2026-07-01
+Collyre,60,10,5,7,PharmaDis,B1007,Ophtalmologie,False,3.5,EUR,,2026-10-10,2026-09-01
+Antihistaminique,90,10,2,7,PharmaDis,B1008,Allergie,False,2.5,EUR,,2027-01-15,2026-07-01
+Complement Vitamine,120,10,1,7,PharmaDis,B1009,Vitamine,False,5.0,EUR,,2027-08-01,2026-06-01
+Aspirine 500mg,300,50,45,7,PharmaDis,B1010,Antalgique,False,1.2,EUR,,2027-09-01,2026-09-26
+Morphine 10mg,8,15,20,4,PharmaDis,B1011,Opioide,True,20.0,EUR,,2027-02-01,2026-09-27
+Adrenaline Injectable,4,10,5,3,PharmaDis,B1012,Urgence,True,25.0,EUR,7.0,2026-11-20,2026-09-15
+Metformine 850mg,250,40,80,7,PharmaDis,B1013,Antidiabetique,False,2.8,EUR,,2027-10-01,2026-09-25
+Vaccin Hepatite B,40,15,6,10,PharmaDis,B1014,Vaccin,True,15.0,EUR,8.8,2026-12-20,2026-09-10
+Creme Antiseptique,100,20,8,7,PharmaDis,B1015,Dermatologie,False,3.2,EUR,,2028-01-01,2026-09-01
+Ventoline Spray,55,20,25,7,PharmaDis,B1016,Respiratoire,False,6.5,EUR,,2027-04-01,2026-09-24
+Serum Antivenimeux,3,5,1,14,PharmaDis,B1017,Antivenin,True,180.0,EUR,6.0,2026-10-05,2026-05-01
+Collagene Supplement,70,10,2,7,PharmaDis,B1018,Vitamine,False,9.0,EUR,,2027-03-15,2026-05-15
+Pansements Steriles,500,100,120,7,PharmaDis,B1019,Consommable,False,0.3,EUR,,2029-01-01,2026-09-27
+Oxygene Portable,6,10,3,5,PharmaDis,B1020,Urgence,True,45.0,EUR,,,2026-09-20
+Anticoagulant Xarelto,30,25,40,7,PharmaDis,B1021,Cardio,False,18.0,EUR,,2027-01-10,2026-09-26
+Antalgique Fort Tramadol,45,15,10,7,PharmaDis,B1022,Antalgique,True,7.0,EUR,,2026-12-15,2026-09-18

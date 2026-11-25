@@ -1,0 +1,5 @@
+pharmacy_id,pharmacy_name,product_name,qty_shipped_last_period,qty_reordered_this_period,days_since_last_shipment,unit_cost
+PH-01,Pharmacie du Plateau,Paracétamol 500mg,200,20,60,150
+PH-02,Pharmacie Médina,Paracétamol 500mg,100,95,20,150
+PH-03,Pharmacie Liberté,Paracétamol 500mg,80,30,25,150
+PH-01,Pharmacie du Plateau,Amoxicilline 1g,50,45,15,900

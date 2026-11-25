@@ -1,0 +1,4 @@
+member_id,product_name,days_in_storage,spare_capacity_kg,qty,unit_cost
+Ferme Diallo,Tomates,5,0,300,250
+Ferme Koné,Maïs,10,2000,1000,180
+Ferme Sow,Riz,40,0,600,350

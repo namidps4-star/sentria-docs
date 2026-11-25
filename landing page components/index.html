@@ -1,0 +1,4954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>SentrIA: The operational decision layer</title>
+  <meta
+    name="description"
+    content="SentrIA shows the evidence, confidence, impact, and recommended action for every operational risk. So your team decides faster and the outcome feeds back."
+  />
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2711%27%20fill%3D%27%230b0c08%27%2F%3E%3Cg%20stroke%3D%27%23d6ff3f%27%20stroke-width%3D%274.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%20fill%3D%27none%27%3E%3Cpath%20d%3D%27M24%206.5V12.4%27%2F%3E%3Cpath%20d%3D%27M11.2%2011.2l4.2%204.2%27%2F%3E%3Cpath%20d%3D%27M36.8%2011.2l-4.2%204.2%27%2F%3E%3Cpath%20d%3D%27M10.8%2030.4a13.2%2013.2%200%200%201%2026.4%200%27%2F%3E%3Cpath%20d%3D%27M17.8%2030.4a6.2%206.2%200%200%201%2012.4%200%27%2F%3E%3Cpath%20d%3D%27M24%2013.8V32%27%2F%3E%3C%2Fg%3E%3Crect%20x%3D%277.4%27%20y%3D%2734%27%20width%3D%2733.2%27%20height%3D%277.4%27%20rx%3D%273.7%27%20fill%3D%27%23d6ff3f%27%2F%3E%3C%2Fsvg%3E" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="SentrIA: The operational decision layer" />
+  <meta
+    property="og:description"
+    content="Evidence, confidence, impact and recommended action for every operational risk. Your team decides faster and the outcome feeds back."
+  />
+  <meta property="og:image" content="https://picsum.photos/seed/sentria-og/1200/630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SentrIA: The operational decision layer" />
+  <meta
+    name="twitter:description"
+    content="Evidence, confidence, impact and recommended action for every operational risk."
+  />
+  <meta name="twitter:image" content="https://picsum.photos/seed/sentria-og/1200/630" />
+  <meta name="theme-color" content="#0b0c08" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg: #0b0c08;
+      --bg-2: #10120b;
+      --bg-3: #15170d;
+      --bg-4: #1b1e10;
+
+      --cream: #f5f3ea;
+      --cream-2: #ece7d6;
+      --ink: #14150f;
+
+      --lime: #d6ff3f;
+      --lime-deep: #9fcc1b;
+      --lime-dim: #7c9a2a;
+
+      --coral: #ff5a4e;
+      --amber: #ffb84d;
+
+      --muted: #969989;
+      --muted-light: #65685c;
+
+      --border: rgba(245,243,234,.11);
+      --border-strong: rgba(245,243,234,.17);
+      --border-light: rgba(20,21,15,.13);
+
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--cream);
+      font-family: "Inter", sans-serif;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .mono {
+      font-family: "IBM Plex Mono", monospace;
+    }
+
+    .display {
+      font-family: "Space Grotesk", sans-serif;
+    }
+
+    .container {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    /* =========================================================
+       NAV
+    ========================================================= */
+
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 72px;
+      z-index: 100;
+      background: rgba(11,12,8,.86);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 30px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 21px;
+      letter-spacing: -.04em;
+    }
+
+    .logo-mark {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      /* The glyph draws itself from currentColor, so the accent lives
+         in one place and the mark inherits it. */
+      color: var(--lime);
+      flex-shrink: 0;
+    }
+
+    .logo-mark svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* The beacon lifts very slightly when the logo is hovered, which
+       reads as a live instrument rather than a static badge. */
+    .logo:hover .logo-mark {
+      transform: translateY(-1px);
+    }
+
+    .logo-mark {
+      transition: transform .22s cubic-bezier(.2,.7,.3,1);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .nav-links a {
+      transition: color .2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--cream);
+    }
+
+    /* LANGUAGE SWITCH */
+
+    .lang-switch {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+
+    .lang-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 3px;
+      cursor: pointer;
+      transition: color .2s ease;
+    }
+
+    .lang-switch button:hover {
+      color: var(--cream);
+    }
+
+    .lang-switch button.active {
+      color: var(--lime);
+    }
+
+    .lang-switch span {
+      color: var(--muted-light);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--lime);
+      color: var(--ink);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .nav-cta:hover {
+      transform: translateY(-2px);
+      background: #e1ff67;
+    }
+
+    /* =========================================================
+       HERO
+    ========================================================= */
+
+    .hero {
+      min-height: 850px;
+      padding-top: 160px;
+      padding-bottom: 100px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 700px;
+      height: 700px;
+      border-radius: 50%;
+      background: rgba(214,255,63,.055);
+      filter: blur(100px);
+      top: 100px;
+      right: -250px;
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 70px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--lime);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 25px;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 15px rgba(214,255,63,.7);
+    }
+
+    .hero h1 {
+      margin: 0;
+      max-width: 690px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(50px, 6vw, 82px);
+      line-height: .95;
+      letter-spacing: -.065em;
+      font-weight: 600;
+    }
+
+    .hero h1 span {
+      color: var(--lime);
+    }
+
+    .hero-description {
+      max-width: 580px;
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 34px;
+    }
+
+    .button-primary,
+    .button-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 48px;
+      padding: 0 20px;
+      border-radius: 13px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: transform .2s ease, background .2s ease, border-color .2s ease;
+    }
+
+    .button-primary {
+      background: var(--lime);
+      color: var(--ink);
+    }
+
+    .button-primary:hover {
+      transform: translateY(-2px);
+      background: #e2ff70;
+    }
+
+    .button-secondary {
+      border: 1px solid var(--border-strong);
+      color: var(--cream);
+      background: rgba(255,255,255,.025);
+    }
+
+    .button-secondary:hover {
+      transform: translateY(-2px);
+      border-color: rgba(245,243,234,.3);
+    }
+
+    .proof-list {
+      margin-top: 35px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .proof-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .proof-check {
+      color: var(--lime);
+    }
+
+    /* =========================================================
+       HERO MOCKUP
+    ========================================================= */
+
+    .mockup {
+      position: relative;
+      border: 1px solid var(--border-strong);
+      border-radius: 26px;
+      overflow: hidden;
+      background: #11130d;
+      box-shadow:
+        0 40px 100px rgba(0,0,0,.35),
+        0 0 80px rgba(214,255,63,.04);
+    }
+
+    .mockup-top {
+      height: 45px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 15px;
+      gap: 7px;
+    }
+
+    .mockup-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #3b3e31;
+    }
+
+    .mockup-content {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      min-height: 430px;
+    }
+
+    .mockup-sidebar {
+      border-right: 1px solid var(--border);
+      padding: 20px 13px;
+    }
+
+    .mockup-sidebar-logo {
+      color: var(--lime);
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+
+    .mockup-nav-item {
+      padding: 9px 10px;
+      color: var(--muted);
+      font-size: 10px;
+      border-radius: 8px;
+      margin-bottom: 5px;
+    }
+
+    .mockup-nav-item.active {
+      color: var(--ink);
+      background: var(--lime);
+      font-weight: 700;
+    }
+
+    .mockup-main {
+      padding: 24px;
+    }
+
+    .mockup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .mockup-title {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 21px;
+      font-weight: 600;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 9px;
+      color: var(--lime);
+      border: 1px solid rgba(214,255,63,.25);
+      padding: 6px 9px;
+      border-radius: 7px;
+    }
+
+    .status-dot {
+      width: 5px;
+      height: 5px;
+      background: var(--lime);
+      border-radius: 50%;
+    }
+
+    .dashboard-cards {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .dash-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: rgba(255,255,255,.015);
+    }
+
+    .dash-card-label {
+      color: var(--muted);
+      font-size: 8px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .dash-card-number {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 27px;
+      margin-top: 8px;
+    }
+
+    .dash-card-number.green {
+      color: var(--lime);
+    }
+
+    .dash-card-number.red {
+      color: var(--coral);
+    }
+
+    .dash-panel {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 15px;
+      margin-top: 11px;
+    }
+
+    .dash-panel-head {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 9px;
+      margin-bottom: 15px;
+    }
+
+    .bars {
+      height: 115px;
+      display: flex;
+      align-items: flex-end;
+      gap: 7px;
+    }
+
+    .bar {
+      flex: 1;
+      background: rgba(214,255,63,.22);
+      border-radius: 4px 4px 0 0;
+    }
+
+    .bar:nth-child(1) { height: 38%; }
+    .bar:nth-child(2) { height: 52%; }
+    .bar:nth-child(3) { height: 43%; }
+    .bar:nth-child(4) { height: 66%; }
+    .bar:nth-child(5) { height: 58%; }
+    .bar:nth-child(6) { height: 78%; }
+    .bar:nth-child(7) { height: 94%; background: var(--lime); }
+
+    /* =========================================================
+       GENERAL SECTIONS
+    ========================================================= */
+
+    section {
+      padding: 120px 0;
+      position: relative;
+    }
+
+    .section-light {
+      background: var(--cream);
+      color: var(--ink);
+    }
+
+    .section-light-alt {
+      background: var(--cream-2);
+      color: var(--ink);
+    }
+
+    .section-dark {
+      background: var(--bg-2);
+    }
+
+    .section-header {
+      max-width: 730px;
+      margin-bottom: 60px;
+    }
+
+    .section-kicker {
+      font-family: "IBM Plex Mono", monospace;
+      color: var(--lime-deep);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      margin-bottom: 17px;
+    }
+
+    .dark-kicker {
+      color: var(--lime);
+    }
+
+    .section-title {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(38px, 5vw, 62px);
+      line-height: 1;
+      letter-spacing: -.055em;
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .section-copy {
+      margin-top: 20px;
+      color: var(--muted-light);
+      max-width: 650px;
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    .dark-copy {
+      color: var(--muted);
+    }
+
+    /* =========================================================
+       PROOF
+    ========================================================= */
+
+    .proof-strip {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 23px 0;
+      background: var(--bg-2);
+    }
+
+    .proof-strip-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 30px;
+      flex-wrap: wrap;
+    }
+
+    .proof-stat {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .proof-stat strong {
+      color: var(--cream);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+    }
+
+    /* =========================================================
+       SITUATIONS
+    ========================================================= */
+
+    .situations-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 13px;
+    }
+
+    .situation-card {
+      padding: 28px;
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+      min-height: 260px;
+      background: rgba(255,255,255,.45);
+      transition: transform .2s ease;
+    }
+
+    .situation-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .situation-number {
+      font-family: "IBM Plex Mono", monospace;
+      color: var(--muted-light);
+      font-size: 10px;
+    }
+
+    .situation-card h3 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 25px;
+      margin: 38px 0 13px;
+      letter-spacing: -.04em;
+    }
+
+    .situation-card p {
+      color: var(--muted-light);
+      line-height: 1.65;
+      font-size: 13px;
+    }
+
+    /* =========================================================
+       CHANGE
+    ========================================================= */
+
+    .change-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+    }
+
+    .change-card {
+      border-radius: 22px;
+      padding: 35px;
+      min-height: 330px;
+    }
+
+    .change-card.before {
+      border: 1px solid var(--border);
+      background: var(--bg-3);
+    }
+
+    .change-card.after {
+      background: var(--lime);
+      color: var(--ink);
+    }
+
+    .change-label {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      opacity: .65;
+    }
+
+    .change-card h3 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 34px;
+      letter-spacing: -.05em;
+      margin: 45px 0 15px;
+    }
+
+    .change-card p {
+      line-height: 1.65;
+      font-size: 14px;
+      opacity: .72;
+    }
+
+    /* =========================================================
+       METHOD
+    ========================================================= */
+
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 13px;
+    }
+
+    .method-card {
+      padding: 27px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: rgba(255,255,255,.02);
+    }
+
+    .method-number {
+      color: var(--lime);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 10px;
+    }
+
+    .method-card h3 {
+      font-family: "Space Grotesk", sans-serif;
+      margin: 40px 0 13px;
+      font-size: 21px;
+    }
+
+    .method-card p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    /* =========================================================
+       COMPARISON
+    ========================================================= */
+
+    .comparison {
+      border: 1px solid var(--border-light);
+      border-radius: 23px;
+      overflow: hidden;
+    }
+
+    .comparison-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .comparison-row:last-child {
+      border-bottom: 0;
+    }
+
+    .comparison-cell {
+      padding: 18px 22px;
+      font-size: 12px;
+      border-right: 1px solid var(--border-light);
+    }
+
+    .comparison-cell:last-child {
+      border-right: 0;
+    }
+
+    .comparison-head {
+      font-weight: 700;
+      background: rgba(20,21,15,.035);
+    }
+
+    .comparison-highlight {
+      color: var(--lime-deep);
+      font-weight: 700;
+    }
+
+    /* =========================================================
+       COCKPIT
+    ========================================================= */
+
+    .cockpit-layout {
+      display: grid;
+      grid-template-columns: .7fr 1.3fr;
+      gap: 65px;
+      align-items: center;
+    }
+
+    .cockpit-list {
+      margin-top: 35px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .cockpit-list-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .cockpit-icon {
+      width: 25px;
+      height: 25px;
+      border-radius: 8px;
+      background: rgba(214,255,63,.12);
+      color: var(--lime);
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      font-size: 11px;
+    }
+
+    .cockpit-list-item strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+
+    .cockpit-list-item span {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .cockpit-visual {
+      border: 1px solid var(--border-strong);
+      background: #11130d;
+      border-radius: 25px;
+      padding: 20px;
+    }
+
+    .cockpit-chart {
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 20px;
+      height: 350px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .risk-row {
+      display: grid;
+      grid-template-columns: 1fr 100px 80px;
+      align-items: center;
+      gap: 15px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 10px;
+    }
+
+    .risk-row:last-child {
+      border-bottom: 0;
+    }
+
+    .risk-bar {
+      height: 6px;
+      border-radius: 10px;
+      background: #25291b;
+      overflow: hidden;
+    }
+
+    .risk-fill {
+      height: 100%;
+      background: var(--lime);
+      border-radius: inherit;
+    }
+
+    .risk-fill.red {
+      background: var(--coral);
+    }
+
+    .risk-value {
+      font-family: "IBM Plex Mono", monospace;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    /* =========================================================
+       PRICING
+    ========================================================= */
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .pricing-card {
+      position: relative;
+      border: 1px solid var(--border-light);
+      border-radius: 23px;
+      padding: 31px;
+      background: rgba(255,255,255,.48);
+      display: flex;
+      flex-direction: column;
+      min-height: 520px;
+    }
+
+    .pricing-card.featured {
+      background: var(--ink);
+      color: var(--cream);
+      border-color: var(--ink);
+      transform: translateY(-8px);
+      box-shadow: 0 25px 70px rgba(20,21,15,.18);
+    }
+
+    .pricing-badge {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: var(--lime);
+      color: var(--ink);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .pricing-name {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 25px;
+      font-weight: 600;
+      letter-spacing: -.04em;
+    }
+
+    .pricing-description {
+      margin-top: 10px;
+      color: var(--muted-light);
+      font-size: 12px;
+      line-height: 1.6;
+      max-width: 240px;
+    }
+
+    .featured .pricing-description {
+      color: var(--muted);
+    }
+
+    .pricing-price {
+      margin-top: 35px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 37px;
+      font-weight: 600;
+      letter-spacing: -.05em;
+    }
+
+    .pricing-price small {
+      font-family: "IBM Plex Mono", monospace;
+      color: var(--muted-light);
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .featured .pricing-price small {
+      color: var(--muted);
+    }
+
+    .pricing-divider {
+      height: 1px;
+      background: var(--border-light);
+      margin: 28px 0;
+    }
+
+    .featured .pricing-divider {
+      background: var(--border);
+    }
+
+    .pricing-list {
+      display: grid;
+      gap: 13px;
+      flex: 1;
+    }
+
+    .pricing-list li {
+      list-style: none;
+      display: flex;
+      gap: 9px;
+      font-size: 12px;
+      color: var(--muted-light);
+      line-height: 1.45;
+    }
+
+    .featured .pricing-list li {
+      color: var(--muted);
+    }
+
+    .pricing-list li::before {
+      content: "✓";
+      color: var(--lime-deep);
+      font-weight: 700;
+    }
+
+    .pricing-cta {
+      margin-top: 28px;
+      width: 100%;
+      min-height: 46px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border-light);
+      transition: transform .2s ease;
+    }
+
+    .pricing-cta:hover {
+      transform: translateY(-2px);
+    }
+
+    .featured .pricing-cta {
+      background: var(--lime);
+      color: var(--ink);
+      border-color: var(--lime);
+    }
+
+    .pricing-note {
+      text-align: center;
+      color: var(--muted-light);
+      font-size: 11px;
+      margin-top: 28px;
+    }
+
+    /* =========================================================
+       SECTORS
+    ========================================================= */
+
+    .sector-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 35px;
+    }
+
+    .sector-tab {
+      border: 1px solid var(--border-light);
+      background: transparent;
+      color: var(--muted-light);
+      padding: 10px 13px;
+      border-radius: 9px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .sector-tab.active,
+    .sector-tab:hover {
+      background: var(--ink);
+      color: var(--cream);
+      border-color: var(--ink);
+    }
+
+    .sector-content {
+      border-radius: 22px;
+      background: var(--ink);
+      color: var(--cream);
+      padding: 40px;
+      min-height: 260px;
+      display: grid;
+      grid-template-columns: .8fr 1.2fr;
+      gap: 50px;
+      align-items: center;
+    }
+
+    .sector-content h3 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 36px;
+      letter-spacing: -.05em;
+      margin: 0 0 10px;
+    }
+
+    .sector-content p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 13px;
+    }
+
+    .sector-signals {
+      display: grid;
+      grid-template-columns: repeat(2,1fr);
+      gap: 10px;
+    }
+
+    .sector-signal {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .sector-signal strong {
+      color: var(--cream);
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    /* =========================================================
+       DATA / RELIABILITY
+    ========================================================= */
+
+    .data-grid,
+    .reliability-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 13px;
+    }
+
+    .data-card,
+    .reliability-card {
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: 19px;
+      background: rgba(255,255,255,.018);
+    }
+
+    .data-card h3,
+    .reliability-card h3 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 22px;
+      margin: 25px 0 10px;
+    }
+
+    .data-card p,
+    .reliability-card p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .data-number {
+      font-family: "IBM Plex Mono", monospace;
+      color: var(--lime);
+      font-size: 12px;
+    }
+
+    /* =========================================================
+       PROMISES
+    ========================================================= */
+
+    .promises-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .promise {
+      padding: 32px;
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+    }
+
+    .promise strong {
+      display: block;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+
+    .promise span {
+      color: var(--muted-light);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    /* =========================================================
+       SECURITY
+    ========================================================= */
+
+    .security-box {
+      background: var(--lime);
+      color: var(--ink);
+      border-radius: 25px;
+      padding: 45px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .security-box h2 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 43px;
+      line-height: 1;
+      letter-spacing: -.05em;
+      margin: 0;
+    }
+
+    .security-list {
+      display: grid;
+      gap: 15px;
+    }
+
+    .security-item {
+      border-bottom: 1px solid rgba(20,21,15,.16);
+      padding-bottom: 14px;
+      font-size: 12px;
+    }
+
+    .security-item:last-child {
+      border-bottom: 0;
+    }
+
+    /* =========================================================
+       FAQ
+    ========================================================= */
+
+    .faq {
+      max-width: 850px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .faq-question {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--cream);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+      padding: 24px 0;
+      cursor: pointer;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 18px;
+    }
+
+    .faq-plus {
+      font-family: "IBM Plex Mono", monospace;
+      color: var(--lime);
+      font-size: 17px;
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .3s ease;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .faq-answer-inner {
+      padding-bottom: 23px;
+    }
+
+    /* =========================================================
+       DEMO / CALENDAR
+    ========================================================= */
+
+    .demo-section {
+      background: var(--cream);
+      color: var(--ink);
+    }
+
+    .demo-layout {
+      display: grid;
+      grid-template-columns: .72fr 1.28fr;
+      gap: 55px;
+      align-items: start;
+    }
+
+    .demo-copy {
+      position: sticky;
+      top: 110px;
+    }
+
+    .demo-copy h2 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(40px, 5vw, 61px);
+      line-height: .97;
+      letter-spacing: -.06em;
+      margin: 0;
+    }
+
+    .demo-copy p {
+      color: var(--muted-light);
+      font-size: 14px;
+      line-height: 1.7;
+      margin-top: 20px;
+    }
+
+    .demo-points {
+      margin-top: 30px;
+      display: grid;
+      gap: 13px;
+    }
+
+    .demo-point {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 12px;
+      color: var(--muted-light);
+    }
+
+    .demo-point::before {
+      content: "→";
+      color: var(--lime-deep);
+      font-weight: 700;
+    }
+
+    .calendar-shell {
+      background: white;
+      border: 1px solid var(--border-light);
+      border-radius: 23px;
+      overflow: hidden;
+      box-shadow: 0 25px 80px rgba(20,21,15,.08);
+    }
+
+    .calendar-header {
+      padding: 23px 25px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    .calendar-title {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 600;
+      font-size: 17px;
+    }
+
+    .calendar-status {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: rgba(214,255,63,.3);
+      color: #4e6500;
+    }
+
+    .calendly-inline-widget {
+      min-width: 320px;
+      height: 720px;
+    }
+
+    /* =========================================================
+       FINAL CTA
+    ========================================================= */
+
+    .final-cta {
+      padding: 140px 0;
+      text-align: center;
+      background: var(--bg);
+    }
+
+    .final-cta h2 {
+      max-width: 800px;
+      margin: 0 auto;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(45px, 7vw, 78px);
+      line-height: .95;
+      letter-spacing: -.065em;
+    }
+
+    .final-cta h2 span {
+      color: var(--lime);
+    }
+
+    .final-cta p {
+      max-width: 540px;
+      margin: 25px auto 32px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    /* =========================================================       FOOTER
+    ========================================================= */
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 50px 0 35px;
+      background: var(--bg);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 35px;
+    }
+
+    .footer-description {
+      color: var(--muted);
+      max-width: 280px;
+      margin-top: 15px;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .footer-column h4 {
+      font-family: "IBM Plex Mono", monospace;
+      color: var(--cream);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      margin-bottom: 15px;
+    }
+
+    .footer-column a {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 10px;
+    }
+
+    .footer-column a:hover {
+      color: var(--cream);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border);
+      margin-top: 45px;
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted-light);
+      font-size: 9px;
+      font-family: "IBM Plex Mono", monospace;
+    }
+
+    /* =========================================================
+       RESPONSIVE
+    ========================================================= */
+
+    @media (max-width: 1000px) {
+      .nav-links {
+        display: none;
+      }
+
+      .hero-grid,
+      .cockpit-layout,
+      .demo-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        min-height: auto;
+      }
+
+      .hero-grid {
+        gap: 50px;
+      }
+
+      .mockup {
+        max-width: 760px;
+      }
+
+      .demo-copy {
+        position: static;
+      }
+
+      .method-grid {
+        grid-template-columns: repeat(2,1fr);
+      }
+
+      .pricing-grid {
+        grid-template-columns: 1fr;
+        max-width: 650px;
+      }
+
+      .pricing-card.featured {
+        transform: none;
+      }
+
+      .security-box {
+        grid-template-columns: 1fr;
+      }
+
+      .sector-content {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .container {
+        width: min(100% - 28px, 1180px);
+      }
+
+      section {
+        padding: 85px 0;
+      }
+
+      .hero {
+        padding-top: 130px;
+        padding-bottom: 75px;
+      }
+
+      .hero h1 {
+        font-size: 49px;
+      }
+
+      .hero-description {
+        font-size: 15px;
+      }
+
+      .dashboard-cards {
+        grid-template-columns: 1fr;
+      }
+
+      .mockup-content {
+        grid-template-columns: 1fr;
+      }
+
+      .mockup-sidebar {
+        display: none;
+      }
+
+      .mockup-main {
+        padding: 15px;
+      }
+
+      .situations-grid,
+      .data-grid,
+      .reliability-grid,
+      .promises-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .change-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .method-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .comparison {
+        overflow-x: auto;
+      }
+
+      .comparison-row {
+        min-width: 650px;
+      }
+
+      .security-box {
+        padding: 30px;
+      }
+
+      .security-box h2 {
+        font-size: 36px;
+      }
+
+      .sector-content {
+        padding: 28px;
+      }
+
+      .sector-signals {
+        grid-template-columns: 1fr;
+      }
+
+      .calendar-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .nav-actions {
+        gap: 7px;
+      }
+
+      .nav-cta {
+        padding: 10px 11px;
+        font-size: 10px;
+      }
+    }
+
+    /* =========================================================
+       QUICK FIT (jump to "who it's for" from the top)
+    ========================================================= */
+
+    .quickfit-strip {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      background: var(--bg-2);
+    }
+
+    .quickfit-inner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .quickfit-label {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .quickfit-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quickfit-pill {
+      border: 1px solid var(--border-strong);
+      background: rgba(255,255,255,.03);
+      color: var(--cream);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .2s ease, background .2s ease, border-color .2s ease, color .2s ease;
+    }
+
+    .quickfit-pill:hover {
+      transform: translateY(-2px);
+      border-color: var(--lime);
+    }
+
+    .quickfit-pill.active {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: var(--ink);
+    }
+
+    @media (max-width: 700px) {
+      .quickfit-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+    }
+
+    /* =========================================================
+       FIT (who it's for)
+    ========================================================= */
+
+    .fit-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 28px;
+    }
+
+    .fit-grid {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 13px;
+    }
+
+    .fit-card {
+      padding: 30px;
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+      background: rgba(255,255,255,.5);
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .fit-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .fit-card.is-active {
+      border-color: var(--lime-deep);
+      box-shadow: 0 20px 45px rgba(20,21,15,.1);
+    }
+
+    .fit-card.featured {
+      background: var(--ink);
+      color: var(--cream);
+      grid-row: span 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .fit-card.featured p {
+      color: var(--muted);
+    }
+
+    .fit-card.featured .fit-icon {
+      background: var(--lime);
+      color: var(--ink);
+    }
+
+    .fit-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(214,255,63,.35);
+      color: var(--lime-dim);
+      display: grid;
+      place-items: center;
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 700;
+      font-size: 12px;
+      margin-bottom: 18px;
+    }
+
+    .fit-card h3 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 22px;
+      letter-spacing: -.04em;
+      margin: 0 0 12px;
+    }
+
+    .fit-card p {
+      color: var(--muted-light);
+      line-height: 1.65;
+      font-size: 13px;
+    }
+
+    @media (max-width: 1000px) {
+      .fit-grid {
+        grid-template-columns: repeat(2,1fr);
+      }
+
+      .fit-card.featured {
+        grid-row: span 1;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .fit-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* =========================================================
+       REDESIGN PASS: motion, interaction states, polish
+
+       The audit found the palette and surfaces already strong:
+       tinted off-black rather than pure #000, one accent, grain
+       already in place, Space Grotesk for display against Inter
+       for body. So none of that is touched.
+
+       What was missing was life and feedback. Across 4569 lines
+       there were zero keyframes, zero scroll reveals, zero
+       :active states and zero focus rings. Every one of the 18
+       sections mounted at once, which is what made a well-built
+       page feel inert.
+
+       Everything below animates transform and opacity only, so
+       it stays on the GPU and never triggers layout.
+    ========================================================= */
+
+    /* --- keyboard focus. Accessibility requirement, and it was
+       absent entirely. Uses the lime accent so it reads as part
+       of the design rather than a browser default. --- */
+    :focus-visible {
+      outline: 2px solid var(--lime);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      z-index: 200;
+      transform: translate(-50%, -120%);
+      padding: 12px 20px;
+      border-radius: 0 0 12px 12px;
+      background: var(--lime);
+      color: var(--ink);
+      font-family: "Inter", sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform .22s cubic-bezier(.2,.7,.3,1);
+    }
+
+    .skip-link:focus-visible {
+      transform: translate(-50%, 0);
+      outline-offset: -3px;
+    }
+
+    /* --- pressed feedback. A button that does not move under the
+       finger reads as a picture of a button. --- */
+    .button-primary,
+    .button-secondary {
+      transition:
+        transform .18s cubic-bezier(.2,.7,.3,1),
+        background-color .22s ease,
+        border-color .22s ease,
+        box-shadow .22s ease;
+      will-change: transform;
+    }
+
+    .button-primary:hover,
+    .button-secondary:hover {
+      transform: translateY(-2px);
+    }
+
+    .button-primary:active,
+    .button-secondary:active {
+      transform: translateY(0) scale(.985);
+      transition-duration: .08s;
+    }
+
+    /* Shadow carries the background hue instead of generic black. */
+    .button-primary:hover {
+      box-shadow: 0 10px 30px -10px rgba(214,255,63,.45);
+    }
+
+    /* --- scroll reveal. Staggered rather than all at once, and
+       short: 520ms with a 40ms step keeps it premium rather than
+       sluggish. --- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition:
+        opacity .52s cubic-bezier(.2,.7,.3,1),
+        transform .52s cubic-bezier(.2,.7,.3,1);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* --- cards lift and their border catches the light under the
+       cursor. The gradient follows the pointer via two custom
+       properties set in JS. --- */
+    .lift {
+      position: relative;
+      transition:
+        transform .28s cubic-bezier(.2,.7,.3,1),
+        border-color .28s ease;
+    }
+
+    .lift:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-strong);
+    }
+
+    .spotlight::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: radial-gradient(
+        220px circle at var(--mx, 50%) var(--my, 0%),
+        rgba(214,255,63,.45),
+        transparent 65%
+      );
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity .3s ease;
+      pointer-events: none;
+    }
+
+    .spotlight:hover::before {
+      opacity: 1;
+    }
+
+    /* --- data-heavy product, so figures get tabular figures and
+       stop shifting width as they change. --- */
+    .data-number,
+    .dash-card-number,
+    .status,
+    .comparison-cell {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* --- stop single words stranding on their own last line. --- */
+    .section-title,
+    h1, h2, h3 {
+      text-wrap: balance;
+    }
+
+    p {
+      text-wrap: pretty;
+    }
+
+    /* --- the live status dot was static; a slow pulse tells the
+       reader the feed is actually live. --- */
+    @keyframes sentria-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: .55; transform: scale(.82); }
+    }
+
+    .status-dot {
+      animation: sentria-pulse 2.4s ease-in-out infinite;
+    }
+
+    /* --- Respect the OS setting. Once motion exists, this is not
+       optional: vestibular disorders are a real accessibility
+       concern, and the page must still be fully readable. --- */
+    @media (prefers-reduced-motion: reduce) {
+      .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+
+      .status-dot {
+        animation: none;
+      }
+
+      .button-primary:hover,
+      .button-secondary:hover,
+      .lift:hover {
+        transform: none;
+      }
+
+      .spotlight::before {
+        display: none;
+      }
+
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <span id="top"></span>
+
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <!-- =========================================================
+       NAVBAR
+  ========================================================= -->
+
+  <nav class="navbar">
+    <div class="container nav-inner">
+
+      <a href="#top" class="logo" aria-label="SentrIA, back to top">
+        <span class="logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g
+                stroke="currentColor"
+                stroke-width="4.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M24 4.2V11" />
+                <path d="M9.6 9.6l4.9 4.9" />
+                <path d="M38.4 9.6l-4.9 4.9" />
+                <path d="M9 31a15 15 0 0 1 30 0" />
+                <path d="M17 31a7 7 0 0 1 14 0" />
+                <path d="M24 12.6V33" />
+              </g>
+              <rect x="5" y="35" width="38" height="8.4" rx="4.2" fill="currentColor" />
+            </svg>
+          </span>
+        SentrIA
+      </a>
+
+      <div class="nav-links">
+        <a href="#situations">Situations</a>
+        <a href="#methode">Method</a>
+        <a href="#cockpit">Decision queue</a>
+        <a href="#tarifs">Pricing</a>
+        <a href="#secteurs">Sectors</a>
+        <a href="#faq">FAQ</a>
+      </div>
+
+      <div class="nav-actions">
+
+        <div class="lang-switch" aria-label="Language">
+          <button type="button" data-lang="en" class="active" aria-pressed="true">
+            EN
+          </button>
+
+          <span>/</span>
+
+          <button type="button" data-lang="fr" aria-pressed="false">
+            FR
+          </button>
+        </div>
+
+        <a href="#demo" class="nav-cta">
+          Book a demo →
+        </a>
+
+      </div>
+
+    </div>
+  </nav>
+
+
+  <!-- =========================================================
+       HERO
+  ========================================================= -->
+
+  <main id="main">
+
+    <section class="hero">
+      <div class="container hero-grid">
+
+        <div>
+
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            Operational decision layer
+          </div>
+
+          <h1>
+            See the risk.
+            <span>See the evidence.</span>
+            Decide.
+          </h1>
+
+          <p class="hero-description">
+            SentrIA shows the evidence, the confidence, the impact
+            and the recommended action behind every operational risk.
+            So your team decides faster, and the outcome feeds back
+            into the system.
+          </p>
+
+          <div class="hero-actions">
+
+            <a href="#demo" class="button-primary">
+              Book a demo →
+            </a>
+
+            <a href="#methode" class="button-secondary">
+              See how it works
+            </a>
+
+          </div>
+
+          <div class="proof-list">
+
+            <div class="proof-item">
+              <span class="proof-check">✓</span>
+              Evidence for every risk
+            </div>
+
+            <div class="proof-item">
+              <span class="proof-check">✓</span>
+              Confidence and impact shown
+            </div>
+
+            <div class="proof-item">
+              <span class="proof-check">✓</span>
+              Decision logged, outcome measured
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- MOCKUP -->
+
+        <div class="mockup">
+
+          <div class="mockup-top">
+            <span class="mockup-dot"></span>
+            <span class="mockup-dot"></span>
+            <span class="mockup-dot"></span>
+          </div>
+
+          <div class="mockup-content">
+
+            <aside class="mockup-sidebar">
+
+              <div class="mockup-sidebar-logo">
+                SentrIA
+              </div>
+
+              <div class="mockup-nav-item active">
+                Decision queue
+              </div>
+
+              <div class="mockup-nav-item">
+                Evidence
+              </div>
+
+              <div class="mockup-nav-item">
+                Confidence
+              </div>
+
+              <div class="mockup-nav-item">
+                Impact
+              </div>
+
+              <div class="mockup-nav-item">
+                Outcomes
+              </div>
+
+            </aside>
+
+            <div class="mockup-main">
+
+              <div class="mockup-header">
+
+                <div class="mockup-title">
+                  What needs my attention now
+                </div>
+
+                <div class="status">
+                  <span class="status-dot"></span>
+                  SYSTEM ACTIVE
+                </div>
+
+              </div>
+
+              <div class="dashboard-cards">
+
+                <div class="dash-card">
+                  <div class="dash-card-label">
+                    Open decisions
+                  </div>
+
+                  <div class="dash-card-number red">
+                    07
+                  </div>
+                </div>
+
+                <div class="dash-card">
+                  <div class="dash-card-label">
+                    Confidence
+                  </div>
+
+                  <div class="dash-card-number green">
+                    92%
+                  </div>
+                </div>
+
+                <div class="dash-card">
+                  <div class="dash-card-label">
+                    Signals tracked
+                  </div>
+
+                  <div class="dash-card-number">
+                    148
+                  </div>
+                </div>
+
+              </div>
+
+              <div class="dash-panel">
+
+                <div class="dash-panel-head">
+                  <span>Decision outcomes</span>
+                  <span>Last 30 days</span>
+                </div>
+
+                <div class="bars">
+                  <div class="bar"></div>
+                  <div class="bar"></div>
+                  <div class="bar"></div>
+                  <div class="bar"></div>
+                  <div class="bar"></div>
+                  <div class="bar"></div>
+                  <div class="bar"></div>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- PROOF -->
+
+    <div class="proof-strip">
+
+      <div class="container proof-strip-inner">
+
+        <div class="proof-stat">
+          <strong>01</strong>
+          Evidence
+        </div>
+
+        <div class="proof-stat">
+          <strong>02</strong>
+          Confidence
+        </div>
+
+        <div class="proof-stat">
+          <strong>03</strong>
+          Impact
+        </div>
+
+        <div class="proof-stat">
+          <strong>04</strong>
+          Outcome
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- QUICK FIT -->
+
+    <div class="quickfit-strip">
+
+      <div class="container quickfit-inner">
+
+        <span class="quickfit-label">
+          Not sure where you fit in? Pick one:
+        </span>
+
+        <div class="quickfit-pills" id="quickfit-pills">
+
+          <button class="quickfit-pill" data-fit="industry">
+            Industry
+          </button>
+
+          <button class="quickfit-pill" data-fit="healthcare">
+            Healthcare
+          </button>
+
+          <button class="quickfit-pill" data-fit="agriculture">
+            Agriculture
+          </button>
+
+          <button class="quickfit-pill" data-fit="transportation">
+            Transportation
+          </button>
+
+          <button class="quickfit-pill" data-fit="logistics">
+            Logistics
+          </button>
+
+          <button class="quickfit-pill" data-fit="energy">
+            Energy
+          </button>
+
+          <button class="quickfit-pill" data-fit="retail">
+            Retail
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- SITUATIONS -->
+
+    <section id="situations" class="section-light">
+
+      <div class="container">
+
+        <div class="section-header">
+
+          <div class="section-kicker">
+            01: The problem
+          </div>
+
+          <h2 class="section-title">
+            Your data already knows.
+            It just doesn't explain itself.
+          </h2>
+
+          <p class="section-copy">
+            The problem isn't a lack of data.
+            It's that nothing connects a signal to a decision you can defend.
+          </p>
+
+        </div>
+
+        <div class="situations-grid">
+
+          <article class="situation-card">
+
+            <div class="situation-number">01</div>
+
+            <h3>Too late</h3>
+
+            <p>
+              The team discovers the problem once its impact
+              is already visible, and the cause is already gone.
+            </p>
+
+          </article>
+
+          <article class="situation-card">
+
+            <div class="situation-number">02</div>
+
+            <h3>Too many signals</h3>
+
+            <p>
+              Alerts, dashboards and metrics pile up,
+              but none of them tell you what actually deserves
+              your attention now.
+            </p>
+
+          </article>
+
+          <article class="situation-card">
+
+            <div class="situation-number">03</div>
+
+            <h3>Wrong priority</h3>
+
+            <p>
+              Teams act on what is visible, not on what is critical,
+              because nothing ranks by impact.
+            </p>
+
+          </article>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- CHANGE -->
+
+    <section class="section-dark">
+
+      <div class="container">
+
+        <div class="section-header">
+
+          <div class="section-kicker dark-kicker">
+            02: The shift
+          </div>
+
+          <h2 class="section-title">
+            Move from monitoring to deciding.
+          </h2>
+
+        </div>
+
+        <div class="change-grid">
+
+          <div class="change-card before">
+
+            <div class="change-label">
+              Before
+            </div>
+
+            <h3>
+              "What's happening?"
+            </h3>
+
+            <p>
+              Teams search for information, cross-reference sources,
+              and reconstruct the situation themselves,
+              with no shared reasoning.
+            </p>
+
+          </div>
+
+          <div class="change-card after">
+
+            <div class="change-label">
+              With SentrIA
+            </div>
+
+            <h3>
+              "Here's the evidence, the impact, and the action."
+            </h3>
+
+            <p>
+              SentrIA shows why a risk matters, how confident it is,
+              what it costs if ignored, and what to do,
+              with the decision and its outcome logged.
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- METHOD -->
+
+    <section id="methode" class="section-dark">
+
+      <div class="container">
+
+        <div class="section-header">
+
+          <div class="section-kicker dark-kicker">
+            03: The method
+          </div>
+
+          <h2 class="section-title">
+            An operational loop,
+            not another dashboard.
+          </h2>
+
+        </div>
+
+        <div class="method-grid">
+
+          <div class="method-card">
+            <div class="method-number">01</div>
+            <h3>Observe</h3>
+            <p>
+              SentrIA collects and structures the signals
+              that matter across your operations.
+            </p>
+          </div>
+
+          <div class="method-card">
+            <div class="method-number">02</div>
+            <h3>Understand</h3>
+            <p>
+              Signals are analyzed to surface anomalies, trends
+              and dependencies, with their sources attached.
+            </p>
+          </div>
+
+          <div class="method-card">
+            <div class="method-number">03</div>
+            <h3>Prioritize</h3>
+            <p>
+              Risks are ranked by operational impact
+              and urgency, not by how loud they are.
+            </p>
+          </div>
+
+          <div class="method-card">
+            <div class="method-number">04</div>
+            <h3>Act</h3>
+            <p>
+              Recommendations come from the data and from
+              standard mitigation methods adapted to the situation,
+              not from guesswork. The human decides;
+              the outcome feeds back.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- COMPARISON -->
+
+    <section class="section-light">
+
+      <div class="container">
+
+        <div class="section-header">
+
+          <div class="section-kicker">
+            04: Why SentrIA
+          </div>
+
+          <h2 class="section-title">
+            Not a dashboard.
+            A decision layer.
+          </h2>
+
+        </div>
+
+        <div class="comparison">
+
+          <div class="comparison-row">
+            <div class="comparison-cell comparison-head">
+              Capability
+            </div>
+
+            <div class="comparison-cell comparison-head">
+              Traditional dashboard
+            </div>
+
+            <div class="comparison-cell comparison-head">
+              SentrIA
+            </div>
+          </div>
+
+          <div class="comparison-row">
+            <div class="comparison-cell">
+              View data
+            </div>
+
+            <div class="comparison-cell">✓</div>
+
+            <div class="comparison-cell comparison-highlight">✓</div>
+          </div>
+
+          <div class="comparison-row">
+            <div class="comparison-cell">
+              Detect anomalies
+            </div>
+
+            <div class="comparison-cell">
+              Partially
+            </div>
+
+            <div class="comparison-cell comparison-highlight">
+              Automatic
+            </div>
+          </div>
+
+          <div class="comparison-row">
+            <div class="comparison-cell">
+              Show evidence
+            </div>
+
+            <div class="comparison-cell">—</div>
+
+            <div class="comparison-cell comparison-highlight">
+              Every signal sourced
+            </div>
+          </div>
+
+          <div class="comparison-row">
+            <div class="comparison-cell">
+              Show confidence
+            </div>
+
+            <div class="comparison-cell">—</div>
+
+            <div class="comparison-cell comparison-highlight">
+              Per risk
+            </div>
+          </div>
+
+          <div class="comparison-row">
+            <div class="comparison-cell">
+              Estimate impact
+            </div>
+
+            <div class="comparison-cell">—</div>
+
+            <div class="comparison-cell comparison-highlight">
+              Yes
+            </div>
+          </div>
+
+          <div class="comparison-row">
+            <div class="comparison-cell">
+              Explain reasoning
+            </div>
+
+            <div class="comparison-cell">—</div>
+
+            <div class="comparison-cell comparison-highlight">
+              Yes
+            </div>
+          </div>
+
+          <div class="comparison-row">
+            <div class="comparison-cell">
+              Recommend an action
+            </div>
+
+            <div class="comparison-cell">—</div>
+
+            <div class="comparison-cell comparison-highlight">
+              From mitigation playbooks
+            </div>
+          </div>
+
+          <div class="comparison-row">
+            <div class="comparison-cell">
+              Log the decision
+            </div>
+
+            <div class="comparison-cell">—</div>
+
+            <div class="comparison-cell comparison-highlight">
+              Yes
+            </div>
+          </div>
+
+          <div class="comparison-row">
+            <div class="comparison-cell">
+              Measure the outcome
+            </div>
+
+            <div class="comparison-cell">—</div>
+
+            <div class="comparison-cell comparison-highlight">
+              Yes
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- COCKPIT -->
+
+    <section id="cockpit" class="section-dark">
+
+      <div class="container cockpit-layout">
+
+        <div>
+
+          <div class="section-kicker dark-kicker">
+            05: The decision queue
+          </div>
+
+          <h2 class="section-title">
+            What needs your attention now.
+          </h2>
+
+          <p class="section-copy dark-copy">
+            Not another wall of KPIs. A ranked queue of decisions,
+            each with its evidence, confidence, impact
+            and recommended action.
+          </p>
+
+          <div class="cockpit-list">
+
+            <div class="cockpit-list-item">
+
+              <div class="cockpit-icon">!</div>
+
+              <div>
+                <strong>Bottlenecks</strong>
+                <span>
+                  See the points actually slowing your operations,
+                  with the signal and source behind each one.
+                </span>
+              </div>
+
+            </div>
+
+            <div class="cockpit-list-item">
+
+              <div class="cockpit-icon">↗</div>
+
+              <div>
+                <strong>Priorities</strong>
+                <span>
+                  Focus your team on the highest-impact situations,
+                  ranked by impact, not by recency.
+                </span>
+              </div>
+
+            </div>
+
+            <div class="cockpit-list-item">
+
+              <div class="cockpit-icon">AI</div>
+
+              <div>
+                <strong>Recommendations</strong>
+                <span>
+                  Get a clear next step, drawn from standard
+                  mitigation methods adapted to the situation.
+                </span>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="cockpit-visual">
+
+          <div class="cockpit-chart">
+
+            <div class="mockup-header">
+
+              <div class="mockup-title">
+                Decision queue
+              </div>
+
+              <div class="status">
+                LIVE
+              </div>
+
+            </div>
+
+            <div>
+
+              <div class="risk-row">
+                <span>Paracetamol batch PCM-2291 expiring</span>
+
+                <div class="risk-bar">
+                  <div class="risk-fill red" style="width:94%"></div>
+                </div>
+
+                <span class="risk-value">Reorder, 94%</span>
+              </div>
+
+              <div class="risk-row">
+                <span>Supplier X lead time slipping</span>
+
+                <div class="risk-bar">
+                  <div class="risk-fill" style="width:81%"></div>
+                </div>
+
+                <span class="risk-value">Review, 81%</span>
+              </div>
+
+              <div class="risk-row">
+                <span>Cold chain unit 4 temperature drift</span>
+
+                <div class="risk-bar">
+                  <div class="risk-fill" style="width:88%"></div>
+                </div>
+
+                <span class="risk-value">Inspect, 88%</span>
+              </div>
+
+              <div class="risk-row">
+                <span>Transport capacity tightening</span>
+
+                <div class="risk-bar">
+                  <div class="risk-fill" style="width:72%"></div>
+                </div>
+
+                <span class="risk-value">Watch, 72%</span>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- PRICING -->
+
+    <section id="tarifs" class="section-light-alt">
+
+      <div class="container">
+
+        <div class="section-header">
+
+          <div class="section-kicker">
+            06: Pricing
+          </div>
+
+          <h2 class="section-title">
+            One problem.
+            One pilot.
+            One measurable result.
+          </h2>
+
+          <p class="section-copy">
+            We begin with a single, measurable operational problem,
+            like expiry loss or stockout in a pharmacy,
+            prove the ROI in a pilot, then extend to other flows.
+            You don't buy a platform. You buy a first result.
+          </p>
+
+        </div>
+
+        <div class="pricing-grid">
+
+          <article class="pricing-card">
+
+            <div class="pricing-name">
+              Pilot
+            </div>
+
+            <p class="pricing-description">
+              One problem, one scope, one measurable result.
+            </p>
+
+            <div class="pricing-price">
+              Custom quote
+            </div>
+
+            <div class="pricing-divider"></div>
+
+            <ul class="pricing-list">
+              <li>1 operational scope</li>
+              <li>Connection to existing data</li>
+              <li>Detection of key signals</li>
+              <li>SentrIA decision queue</li>
+              <li>Priority recommendations</li>
+            </ul>
+
+            <a href="#demo" class="pricing-cta">
+              Discuss a pilot →
+            </a>
+
+          </article>
+
+
+          <article class="pricing-card featured">
+
+            <div class="pricing-badge">
+              Recommended
+            </div>
+
+            <div class="pricing-name">
+              Operations
+            </div>
+
+            <p class="pricing-description">
+              Once the pilot proves ROI, extend to multiple flows.
+            </p>
+
+            <div class="pricing-price">
+              Custom quote
+            </div>
+
+            <div class="pricing-divider"></div>
+
+            <ul class="pricing-list">
+              <li>Multiple operational flows</li>
+              <li>Custom priorities</li>
+              <li>Predictive analysis</li>
+              <li>AI recommendations</li>
+              <li>Custom business views</li>
+              <li>Operational support</li>
+            </ul>
+
+            <a href="#demo" class="pricing-cta">
+              Book a demo →
+            </a>
+
+          </article>
+
+
+          <article class="pricing-card">
+
+            <div class="pricing-name">
+              Enterprise
+            </div>
+
+            <p class="pricing-description">
+              Multi-site, governance and custom architecture.
+            </p>
+
+            <div class="pricing-price">
+              Tailored
+            </div>
+
+            <div class="pricing-divider"></div>
+
+            <ul class="pricing-list">
+              <li>Multi-site deployment</li>
+              <li>Advanced integrations</li>
+              <li>Governance and security</li>
+              <li>Custom architecture</li>
+              <li>Dedicated support</li>
+              <li>Deployment support</li>
+            </ul>
+
+            <a href="#demo" class="pricing-cta">
+              Talk to the team →
+            </a>
+
+          </article>
+
+        </div>
+
+        <div class="pricing-note">
+          Pricing is defined by the scope of the pilot,
+          the data to connect, and the level of integration.
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- IMPLEMENTATION -->
+
+    <section class="section-dark">
+
+      <div class="container">
+
+        <div class="section-header">
+
+          <div class="section-kicker dark-kicker">
+            07: Implementation
+          </div>
+
+          <h2 class="section-title">
+            From your data to a defended decision.
+          </h2>
+
+        </div>
+
+        <div class="method-grid">
+
+          <div class="method-card">
+            <div class="method-number">01</div>
+            <h3>Connect</h3>
+            <p>
+              We identify the useful sources and required data flows,
+              no rip-and-replace.
+            </p>
+          </div>
+
+          <div class="method-card">
+            <div class="method-number">02</div>
+            <h3>Configure</h3>
+            <p>
+              SentrIA learns your priorities, thresholds and
+              constraints, and the mitigation methods you already use.
+            </p>
+          </div>
+
+          <div class="method-card">
+            <div class="method-number">03</div>
+            <h3>Observe</h3>
+            <p>
+              The cockpit turns data into ranked, evidenced decisions.
+            </p>
+          </div>
+
+          <div class="method-card">
+            <div class="method-number">04</div>
+            <h3>Improve</h3>
+            <p>
+              Every decision and its outcome feeds back,
+              so recommendations get sharper over time.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- SECTORS -->
+
+    <section id="secteurs" class="section-light">
+
+      <div class="container">
+
+        <div class="section-header">
+
+          <div class="section-kicker">
+            08: Sectors
+          </div>
+
+          <h2 class="section-title">
+            Where SentrIA applies next.
+          </h2>
+
+          <p class="section-copy">
+            We start with one problem in one sector.
+            The same decision layer then extends to other flows.
+          </p>
+
+        </div>
+
+        <div class="sector-tabs">
+
+          <button class="sector-tab active" data-sector="industry">
+            Industry
+          </button>
+
+          <button class="sector-tab" data-sector="health">
+            Healthcare
+          </button>
+
+          <button class="sector-tab" data-sector="agriculture">
+            Agriculture
+          </button>
+
+          <button class="sector-tab" data-sector="transportation">
+            Transportation
+          </button>
+
+          <button class="sector-tab" data-sector="logistics">
+            Logistics
+          </button>
+
+          <button class="sector-tab" data-sector="energy">
+            Energy
+          </button>
+
+        </div>
+
+        <div class="sector-content">
+
+          <div>
+
+            <h3 id="sector-title">
+              Industry
+            </h3>
+
+            <p id="sector-description">
+              Anticipate production deviations, downtime, and capacity
+              constraints before they impact the flow.
+            </p>
+
+          </div>
+
+          <div class="sector-signals" id="sector-signals">
+
+            <div class="sector-signal">
+              <strong>Production</strong>
+              Deviation detection
+            </div>
+
+            <div class="sector-signal">
+              <strong>Maintenance</strong>
+              Downtime risks
+            </div>
+
+            <div class="sector-signal">
+              <strong>Capacity</strong>
+              Future pressure
+            </div>
+
+            <div class="sector-signal">
+              <strong>Quality</strong>
+              Detected anomalies
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- FIT (who it's for) -->
+
+    <section id="fit" class="section-light-alt">
+
+      <div class="container">
+
+        <div class="section-header">
+
+          <div class="section-kicker">
+            Who it's for
+          </div>
+
+          <h2 class="section-title">
+            Where do you fit in?
+          </h2>
+
+        </div>
+
+        <div class="fit-tabs" id="fit-tabs">
+
+          <button class="sector-tab active" data-fit="industry">
+            Industry
+          </button>
+
+          <button class="sector-tab" data-fit="healthcare">
+            Healthcare
+          </button>
+
+          <button class="sector-tab" data-fit="agriculture">
+            Agriculture
+          </button>
+
+          <button class="sector-tab" data-fit="transportation">
+            Transportation
+          </button>
+
+          <button class="sector-tab" data-fit="logistics">
+            Logistics
+          </button>
+
+          <button class="sector-tab" data-fit="energy">
+            Energy
+          </button>
+
+          <button class="sector-tab" data-fit="retail">
+            Retail
+          </button>
+
+        </div>
+
+        <div class="fit-grid" id="fit-grid">
+
+          <article class="fit-card" data-fit="industry">
+
+            <div class="fit-icon">01</div>
+
+            <h3>Industry</h3>
+
+            <p>
+              Factories, manufacturing plants and machine shops.
+              Helps you catch equipment wear and unplanned downtime
+              before a production line stops.
+            </p>
+
+          </article>
+
+          <article class="fit-card" data-fit="healthcare">
+
+            <div class="fit-icon">02</div>
+
+            <h3>Healthcare</h3>
+
+            <p>
+              Pharmacies, hospital pharmacies, medical wholesalers
+              and cold chain facilities. Helps you track stock levels,
+              expiry dates and temperature before something runs out
+              or spoils.
+            </p>
+
+          </article>
+
+          <article class="fit-card featured" data-fit="logistics">
+
+            <div class="fit-icon">05</div>
+
+            <h3>Logistics</h3>
+
+            <p>
+              Ports, warehouses, distribution centers and freight
+              forwarders. Helps you spot bottlenecks in queues,
+              equipment and container flow before they cause delays.
+            </p>
+
+          </article>
+
+          <article class="fit-card" data-fit="agriculture">
+
+            <div class="fit-icon">03</div>
+
+            <h3>Agriculture</h3>
+
+            <p>
+              Farms, grain cooperatives and cold storage or packing
+              facilities. Helps you watch storage conditions and
+              transport timing before a harvest is lost to delay
+              or spoilage.
+            </p>
+
+          </article>
+
+          <article class="fit-card" data-fit="transportation">
+
+            <div class="fit-icon">04</div>
+
+            <h3>Transportation</h3>
+
+            <p>
+              Trucking companies, delivery fleets and vehicle rental
+              operators. Helps you track engine health, fuel and
+              maintenance schedules across the whole fleet.
+            </p>
+
+          </article>
+
+          <article class="fit-card" data-fit="energy">
+
+            <div class="fit-icon">06</div>
+
+            <h3>Energy</h3>
+
+            <p>
+              Utility companies, generator fleet operators and
+              industrial energy users. Helps you watch fuel levels,
+              overheating and consumption before an outage happens.
+            </p>
+
+          </article>
+
+          <article class="fit-card" data-fit="retail">
+
+            <div class="fit-icon">07</div>
+
+            <h3>Retail</h3>
+
+            <p>
+              Wholesalers, distributors, supermarkets, hypermarkets,
+              retail chains and convenience stores. Helps you catch
+              stock shortages, price or margin issues and slow moving
+              inventory before they hurt sales.
+            </p>
+
+          </article>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- DATA -->
+
+    <section class="section-dark">
+
+      <div class="container">
+
+        <div class="section-header">
+
+          <div class="section-kicker dark-kicker">
+            09: Data
+          </div>
+
+          <h2 class="section-title">
+            Use what you already have.
+          </h2>
+
+          <p class="section-copy dark-copy">
+            SentrIA doesn't replace your infrastructure.
+            It sits on top and turns what you already have
+            into decisions you can defend.
+          </p>
+
+        </div>
+
+        <div class="data-grid">
+
+          <div class="data-card">
+
+            <div class="data-number">
+              DATA / 01
+            </div>
+
+            <h3>ERP</h3>
+
+            <p>
+              Use your production, orders, procurement,
+              and inventory data.
+            </p>
+
+          </div>
+
+          <div class="data-card">
+
+            <div class="data-number">
+              DATA / 02
+            </div>
+
+            <h3>IoT</h3>
+
+            <p>
+              Turn machine and sensor signals
+              into operational alerts.
+            </p>
+
+          </div>
+
+          <div class="data-card">
+
+            <div class="data-number">
+              DATA / 03
+            </div>
+
+            <h3>APIs</h3>
+
+            <p>
+              Connect the systems already present in your
+              technical environment.
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- RELIABILITY -->
+
+    <section class="section-dark">
+
+      <div class="container">
+
+        <div class="section-header">
+
+          <div class="section-kicker dark-kicker">
+            10: Reliability
+          </div>
+
+          <h2 class="section-title">
+            Every risk comes with its reasoning.
+          </h2>
+
+        </div>
+
+        <div class="reliability-grid">
+
+          <div class="reliability-card">
+
+            <div class="data-number">01</div>
+
+            <h3>Context</h3>
+
+            <p>
+              Every recommendation is linked to the exact
+              signals and sources that triggered it.
+            </p>
+
+          </div>
+
+          <div class="reliability-card">
+
+            <div class="data-number">02</div>
+
+            <h3>Priority</h3>
+
+            <p>
+              The goal isn't more alerts.
+              It's fewer, better-ranked decisions.
+            </p>
+
+          </div>
+
+          <div class="reliability-card">
+
+            <div class="data-number">03</div>
+
+            <h3>Action</h3>
+
+            <p>
+              A recommendation must be understandable,
+              actionable, and drawn from standard mitigation
+              methods, not invented on the spot.
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- PROMISES -->
+
+    <section class="section-light">
+
+      <div class="container">
+
+        <div class="section-header">
+
+          <div class="section-kicker">
+            11: Promise
+          </div>
+
+          <h2 class="section-title">
+            Less noise.
+            Better decisions.
+            Measured outcomes.
+          </h2>
+
+        </div>
+
+        <div class="promises-grid">
+
+          <div class="promise">
+            <strong>See earlier.</strong>
+            <span>
+              Identify weak signals before they become visible,
+              and see the evidence behind each one.
+            </span>
+          </div>
+
+          <div class="promise">
+            <strong>Understand faster.</strong>
+            <span>
+              Turn a data dashboard into a situation
+              you can explain to your team.
+            </span>
+          </div>
+
+          <div class="promise">
+            <strong>Prioritize better.</strong>
+            <span>
+              Rank risks by impact, not by how loud they are.
+            </span>
+          </div>
+
+          <div class="promise">
+            <strong>Act immediately.</strong>
+            <span>
+              Turn analysis into a decision, logged,
+              and with its outcome measured.
+            </span>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- SECURITY -->
+
+    <section class="section-light">
+
+      <div class="container">
+
+        <div class="security-box">
+
+          <h2>
+            Your data stays
+            under your control.
+          </h2>
+
+          <div class="security-list">
+
+            <div class="security-item">
+              Architecture designed for professional environments.
+            </div>
+
+            <div class="security-item">
+              Access and data controls.
+            </div>
+
+            <div class="security-item">
+              Progressive integration with your infrastructure.
+            </div>
+
+            <div class="security-item">
+              Deployment adapted to your operational constraints.
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- FAQ -->
+
+    <section id="faq" class="section-dark">
+
+      <div class="container">
+
+        <div
+          class="section-header"
+          style="margin-left:auto;margin-right:auto;text-align:center"
+        >
+
+          <div class="section-kicker dark-kicker">
+            12: FAQ
+          </div>
+
+          <h2 class="section-title">
+            The questions we get asked.
+          </h2>
+
+        </div>
+
+        <div class="faq">
+
+          <div class="faq-item">
+
+            <button class="faq-question">
+              Does SentrIA replace our existing tools?
+              <span class="faq-plus">+</span>
+            </button>
+
+            <div class="faq-answer">
+
+              <div class="faq-answer-inner">
+                No. SentrIA sits on top of your existing data and tools,
+                and turns them into a decision layer, with evidence,
+                confidence, impact and outcome.
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div class="faq-item">
+
+            <button class="faq-question">
+              Do we need to change our infrastructure?
+              <span class="faq-plus">+</span>
+            </button>
+
+            <div class="faq-answer">
+
+              <div class="faq-answer-inner">
+                Not necessarily. We start with the data sources
+                that are most useful for your first problem,
+                no rip-and-replace.
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div class="faq-item">
+
+            <button class="faq-question">
+              Who is SentrIA for?
+              <span class="faq-plus">+</span>
+            </button>
+
+            <div class="faq-answer">
+
+              <div class="faq-answer-inner">
+                Teams that manage complex operations and need to
+                defend their decisions from multiple data sources.
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div class="faq-item">
+
+            <button class="faq-question">
+              How much does SentrIA cost?
+              <span class="faq-plus">+</span>
+            </button>
+
+            <div class="faq-answer">
+
+              <div class="faq-answer-inner">
+                It depends on the pilot scope, the data to connect
+                and the level of integration. We define the scope
+                and the success metric during the first demo.
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div class="faq-item">
+
+            <button class="faq-question">
+              Can we start with a single use case?
+              <span class="faq-plus">+</span>
+            </button>
+
+            <div class="faq-answer">
+
+              <div class="faq-answer-inner">
+                Yes. That's the recommended approach.
+                One measurable operational problem, one pilot,
+                one proven ROI, then expand.
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- DEMO -->
+
+    <section id="demo" class="demo-section">
+
+      <div class="container demo-layout">
+
+        <div class="demo-copy">
+
+          <div class="section-kicker">
+            13: Demo
+          </div>
+
+          <h2>
+            Let's see where SentrIA can save you time,
+            and defend the decision.
+          </h2>
+
+          <p>
+            Book a 30-minute conversation.
+            We start from one real operational problem in your
+            business, not a generic presentation.
+          </p>
+
+          <div class="demo-points">
+
+            <div class="demo-point">
+              Pick one measurable operational problem
+            </div>
+
+            <div class="demo-point">
+              See how the evidence and recommendation are built
+            </div>
+
+            <div class="demo-point">
+              Walk through the decision and its outcome
+            </div>
+
+            <div class="demo-point">
+              Define the pilot and its success metric
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <div class="calendar-shell">
+
+          <div class="calendar-header">
+
+            <div class="calendar-title">
+              SentrIA Demo: 30 min
+            </div>
+
+            <div class="calendar-status">
+              LIVE AVAILABILITY
+            </div>
+
+          </div>
+
+          <div
+            class="calendly-inline-widget"
+            data-url="https://calendly.com/hello-sentria/30min"
+          ></div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- FINAL CTA -->
+
+    <section class="final-cta">
+
+      <div class="container">
+
+        <h2>
+          The next decision
+          may already be
+          <span>in your data.</span>
+        </h2>
+
+        <p>
+          See how SentrIA turns one operational problem
+          into a decision you can defend,
+          and a result you can measure.
+        </p>
+
+        <a href="#demo" class="button-primary">
+          Book a demo →
+        </a>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- FOOTER -->
+
+  <footer>
+
+    <div class="container">
+
+      <div class="footer-grid">
+
+        <div>
+
+          <a href="#top" class="logo" aria-label="SentrIA, back to top">
+            <span class="logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g
+                stroke="currentColor"
+                stroke-width="4.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M24 4.2V11" />
+                <path d="M9.6 9.6l4.9 4.9" />
+                <path d="M38.4 9.6l-4.9 4.9" />
+                <path d="M9 31a15 15 0 0 1 30 0" />
+                <path d="M17 31a7 7 0 0 1 14 0" />
+                <path d="M24 12.6V33" />
+              </g>
+              <rect x="5" y="35" width="38" height="8.4" rx="4.2" fill="currentColor" />
+            </svg>
+          </span>
+            SentrIA
+          </a>
+
+          <p class="footer-description">
+            The operational decision layer: evidence, confidence,
+            impact and outcome, for every risk.
+          </p>
+
+        </div>
+
+
+        <div class="footer-column">
+
+          <h4>Product</h4>
+
+          <a href="#cockpit">Decision queue</a>
+          <a href="#methode">Method</a>
+          <a href="#tarifs">Pricing</a>
+          <a href="#secteurs">Sectors</a>
+
+        </div>
+
+
+        <div class="footer-column">
+
+          <h4>Resources</h4>
+
+          <a href="#faq">FAQ</a>
+          <a href="#demo">Demo</a>
+          <a href="#demo">Contact</a>
+          <a href="mailto:privacy@sentria.io">Privacy</a>
+          <a href="mailto:legal@sentria.io">Terms</a>
+
+        </div>
+
+
+        <div class="footer-column">
+
+          <h4>SentrIA</h4>
+
+          <a href="#demo">Talk to the team</a>
+          <a href="#tarifs">Pricing</a>
+          <a href="#demo">Book a call</a>
+
+        </div>
+
+      </div>
+
+
+      <div class="footer-bottom">
+
+        <span>
+          © 2026 SentrIA
+        </span>
+
+        <span>
+          The operational decision layer.
+        </span>
+
+      </div>
+
+    </div>
+
+  </footer>
+
+
+  <!-- CALENDLY -->
+
+  <script
+    src="https://assets.calendly.com/assets/external/widget.js"
+    async>
+  </script>
+
+
+  <!-- =========================================================
+       JAVASCRIPT
+  ========================================================= -->
+
+  <script>
+
+    /* =========================================================
+       TRANSLATIONS
+    ========================================================= */
+
+    const translations = {
+
+      fr: {
+
+        /* NAV */
+        "Situations": "Situations",
+        "Method": "Méthode",
+        "Decision queue": "File de décisions",
+        "Pricing": "Tarifs",
+        "Sectors": "Secteurs",
+        "Book a demo →": "Réserver une démo →",
+
+        /* HERO */
+        "Operational decision layer": "Couche de décision opérationnelle",
+        "See the risk.": "Voyez le risque.",
+        "See the evidence.": "Voyez la preuve.",
+        "Decide.": "Décidez.",
+        "SentrIA shows the evidence, the confidence, the impact and the recommended action behind every operational risk. So your team decides faster, and the outcome feeds back into the system.":
+          "SentrIA montre la preuve, le niveau de confiance, l'impact et l'action recommandée derrière chaque risque opérationnel. Pour que votre équipe décide plus vite, et que le résultat revienne nourrir le système.",
+        "See how it works": "Voir comment ça marche",
+        "Evidence for every risk": "Une preuve pour chaque risque",
+        "Confidence and impact shown": "Confiance et impact affichés",
+        "Decision logged, outcome measured": "Décision tracée, résultat mesuré",
+
+        /* MOCKUP */
+        "Evidence": "Preuve",
+        "Confidence": "Confiance",
+        "Impact": "Impact",
+        "Outcomes": "Résultats",
+        "What needs my attention now": "Ce qui requiert mon attention maintenant",
+        "SYSTEM ACTIVE": "SYSTÈME ACTIF",
+        "Open decisions": "Décisions ouvertes",
+        "Signals tracked": "Signaux suivis",
+        "Decision outcomes": "Résultats des décisions",
+        "Last 30 days": "30 derniers jours",
+
+        /* PROOF */
+        "Outcome": "Résultat",
+
+        /* PROBLEM */
+        "01: The problem": "01 : Le problème",
+        "Your data already knows. It just doesn't explain itself.":
+          "Vos données savent déjà. Elles ne s'expliquent simplement pas.",
+        "The problem isn't a lack of data. It's that nothing connects a signal to a decision you can defend.":
+          "Le problème n'est pas le manque de données. C'est que rien ne relie un signal à une décision que vous pouvez défendre.",
+        "Too late": "Trop tard",
+        "The team discovers the problem once its impact is already visible, and the cause is already gone.":
+          "L'équipe découvre le problème une fois que son impact est déjà visible, et la cause a déjà disparu.",
+        "Too many signals": "Trop de signaux",
+        "Alerts, dashboards and metrics pile up, but none of them tell you what actually deserves your attention now.":
+          "Alertes, dashboards et indicateurs s'accumulent, mais aucun ne vous dit ce qui mérite vraiment votre attention maintenant.",
+        "Wrong priority": "Mauvaise priorité",
+        "Teams act on what is visible, not on what is critical, because nothing ranks by impact.":
+          "Les équipes agissent sur ce qui est visible, pas sur ce qui est critique, parce que rien n'est classé par impact.",
+
+        /* CHANGE */
+        "02: The shift": "02 : Le changement",
+        "Move from monitoring to deciding.":
+          "Passez du suivi à la décision.",
+        "Before": "Avant",
+        "\"What's happening?\"": "\"Que se passe-t-il ?\"",
+        "Teams search for information, cross-reference sources, and reconstruct the situation themselves, with no shared reasoning.":
+          "Les équipes cherchent l'information, croisent les sources et reconstruisent elles-mêmes la situation, sans raisonnement partagé.",
+        "With SentrIA": "Avec SentrIA",
+        "\"Here's the evidence, the impact, and the action.\"":
+          "\"Voici la preuve, l'impact et l'action.\"",
+        "SentrIA shows why a risk matters, how confident it is, what it costs if ignored, and what to do, with the decision and its outcome logged.":
+          "SentrIA montre pourquoi un risque compte, à quel point il est fiable, ce qu'il coûte s'il est ignoré, et quoi faire, avec la décision et son résultat tracés.",
+
+        /* METHOD */
+        "03: The method": "03 : La méthode",
+        "An operational loop, not another dashboard.":
+          "Une boucle opérationnelle, pas un dashboard de plus.",
+        "Observe": "Observer",
+        "SentrIA collects and structures the signals that matter across your operations.":
+          "SentrIA collecte et structure les signaux qui comptent dans vos opérations.",
+        "Understand": "Comprendre",
+        "Signals are analyzed to surface anomalies, trends and dependencies, with their sources attached.":
+          "Les signaux sont analysés pour faire émerger anomalies, tendances et dépendances, avec leurs sources attachées.",
+        "Prioritize": "Prioriser",
+        "Risks are ranked by operational impact and urgency, not by how loud they are.":
+          "Les risques sont classés par impact opérationnel et urgence, pas par leur niveau de bruit.",
+        "Act": "Agir",
+        "Recommendations come from the data and from standard mitigation methods adapted to the situation, not from guesswork. The human decides; the outcome feeds back.":
+          "Les recommandations proviennent des données et des méthodes de mitigation courantes adaptées à la situation, pas d'une génération à l'aveugle. L'humain décide ; le résultat revient nourrir le système.",
+
+        /* COMPARISON */
+        "04: Why SentrIA": "04 : Pourquoi SentrIA",
+        "Not a dashboard. A decision layer.":
+          "Pas un dashboard. Une couche de décision.",
+        "Capability": "Capacité",
+        "Traditional dashboard": "Dashboard traditionnel",
+        "View data": "Voir les données",
+        "Detect anomalies": "Détecter les anomalies",
+        "Partially": "Partiellement",
+        "Automatic": "Automatique",
+        "Show evidence": "Montrer la preuve",
+        "Every signal sourced": "Chaque signal sourcé",
+        "Show confidence": "Montrer la confiance",
+        "Per risk": "Par risque",
+        "Estimate impact": "Estimer l'impact",
+        "Yes": "Oui",
+        "Explain reasoning": "Expliquer le raisonnement",
+        "Recommend an action": "Recommander une action",
+        "From mitigation playbooks": "À partir de méthodes de mitigation",
+        "Log the decision": "Tracer la décision",
+        "Measure the outcome": "Mesurer le résultat",
+
+        /* COCKPIT */
+        "05: The decision queue": "05 : La file de décisions",
+        "What needs your attention now.":
+          "Ce qui requiert votre attention maintenant.",
+        "Not another wall of KPIs. A ranked queue of decisions, each with its evidence, confidence, impact and recommended action.":
+          "Pas un mur de KPI de plus. Une file classée de décisions, chacune avec sa preuve, sa confiance, son impact et son action recommandée.",
+        "Identify the points that are actually slowing down your operations.":
+          "Identifiez les points qui ralentissent réellement vos opérations.",
+        "See the points actually slowing your operations, with the signal and source behind each one.":
+          "Voyez les points qui ralentissent réellement vos opérations, avec le signal et la source derrière chacun.",
+        "Focus your teams on the highest-impact situations.":
+          "Concentrez vos équipes sur les situations à plus fort impact.",
+        "Focus your team on the highest-impact situations, ranked by impact, not by recency.":
+          "Concentrez votre équipe sur les situations à plus fort impact, classées par impact, pas par récence.",
+        "Get a clear, actionable next step.":
+          "Obtenez une prochaine étape claire et actionnable.",
+        "Get a clear next step, drawn from standard mitigation methods adapted to the situation.":
+          "Obtenez une prochaine étape claire, issue des méthodes de mitigation courantes adaptées à la situation.",
+        "Paracetamol batch PCM-2291 expiring": "Lot de paracétamol PCM-2291 en expiration",
+        "Supplier X lead time slipping": "Délai fournisseur X qui dérape",
+        "Cold chain unit 4 temperature drift": "Dérive de température chaîne du froid unité 4",
+        "Transport capacity tightening": "Capacité transport qui se resserre",
+        "Reorder, 94%": "Réapprovisionner, 94%",
+        "Review, 81%": "Examiner, 81%",
+        "Inspect, 88%": "Inspecter, 88%",
+        "Watch, 72%": "Surveiller, 72%",
+
+        /* PRICING */
+        "06: Pricing": "06 : Tarifs",
+        "One problem. One pilot. One measurable result.":
+          "Un problème. Un pilote. Un résultat mesurable.",
+        "We begin with a single, measurable operational problem, like expiry loss or stockout in a pharmacy, prove the ROI in a pilot, then extend to other flows. You don't buy a platform. You buy a first result.":
+          "Nous commençons par un seul problème opérationnel mesurable, comme la perte par expiration ou la rupture de stock dans une pharmacie, prouvons le ROI dans un pilote, puis étendons à d'autres flux. Vous n'achetez pas une plateforme. Vous achetez un premier résultat.",
+        "Pilot": "Pilote",
+        "One problem, one scope, one measurable result.":
+          "Un problème, un périmètre, un résultat mesurable.",
+        "Custom quote": "Sur devis",
+        "1 operational scope": "1 périmètre opérationnel",
+        "Connection to existing data": "Connexion aux données existantes",
+        "Detection of key signals": "Détection des signaux clés",
+        "SentrIA decision queue": "File de décisions SentrIA",
+        "Priority recommendations": "Recommandations prioritaires",
+        "Discuss a pilot →": "Discuter d'un pilote →",
+        "Recommended": "Recommandé",
+        "Operations": "Operations",
+        "Once the pilot proves ROI, extend to multiple flows.":
+          "Une fois le ROI du pilote prouvé, étendez à plusieurs flux.",
+        "Multiple operational flows": "Plusieurs flux opérationnels",
+        "Custom priorities": "Priorités personnalisées",
+        "Predictive analysis": "Analyse prédictive",
+        "AI recommendations": "Recommandations IA",
+        "Custom business views": "Vues métier personnalisées",
+        "Operational support": "Support opérationnel",
+        "Enterprise": "Enterprise",
+        "Multi-site, governance and custom architecture.":
+          "Multi-site, gouvernance et architecture personnalisée.",
+        "Tailored": "Sur mesure",
+        "Multi-site deployment": "Déploiement multi-sites",
+        "Advanced integrations": "Intégrations avancées",
+        "Governance and security": "Gouvernance et sécurité",
+        "Custom architecture": "Architecture personnalisée",
+        "Dedicated support": "Support dédié",
+        "Deployment support": "Accompagnement au déploiement",
+        "Talk to the team →": "Parler à l'équipe →",
+        "Pricing is defined by the scope of the pilot, the data to connect, and the level of integration.":
+          "Les tarifs sont définis selon le périmètre du pilote, les données à connecter et le niveau d'intégration.",
+
+        /* IMPLEMENTATION */
+        "07: Implementation": "07 : Mise en œuvre",
+        "From your data to a defended decision.":
+          "De vos données à une décision défendable.",
+        "Connect": "Connecter",
+        "We identify the useful sources and required data flows, no rip-and-replace.":
+          "Nous identifions les sources utiles et les flux de données nécessaires, sans rip-and-replace.",
+        "Configure": "Configurer",
+        "SentrIA learns your priorities, thresholds and constraints, and the mitigation methods you already use.":
+          "SentrIA apprend vos priorités, seuils et contraintes, et les méthodes de mitigation que vous utilisez déjà.",
+        "The cockpit turns data into ranked, evidenced decisions.":
+          "Le cockpit transforme les données en décisions classées et prouvées.",
+        "Improve": "Améliorer",
+        "Every decision and its outcome feeds back, so recommendations get sharper over time.":
+          "Chaque décision et son résultat reviennent nourrir le système, les recommandations s'affinent avec le temps.",
+
+        /* SECTORS */
+        "08: Sectors": "08 : Secteurs",
+        "Where SentrIA applies next.":
+          "Où SentrIA s'applique ensuite.",
+        "We start with one problem in one sector. The same decision layer then extends to other flows.":
+          "Nous commençons par un problème dans un secteur. La même couche de décision s'étend ensuite à d'autres flux.",
+        "Industry": "Industrie",
+        "Healthcare": "Santé",
+        "Agriculture": "Agriculture",
+        "Transportation": "Transport",
+        "Logistics": "Logistique",
+        "Energy": "Énergie",
+
+        /* QUICK FIT */
+        "Not sure where you fit in? Pick one:":
+          "Vous ne savez pas où vous vous situez ? Choisissez :",
+
+        /* FIT (who it's for) */
+        "Who it's for": "Pour qui",
+        "Where do you fit in?": "Où vous situez-vous ?",
+        "Factories, manufacturing plants and machine shops. Helps you catch equipment wear and unplanned downtime before a production line stops.":
+          "Usines, sites de production et ateliers d'usinage. Repérez l'usure des équipements et les arrêts imprévus avant qu'une ligne de production ne s'arrête.",
+        "Pharmacies, hospital pharmacies, medical wholesalers and cold chain facilities. Helps you track stock levels, expiry dates and temperature before something runs out or spoils.":
+          "Pharmacies, pharmacies hospitalières, grossistes médicaux et sites de chaîne du froid. Suivez les niveaux de stock, les dates de péremption et la température avant une rupture ou une perte.",
+        "Farms, grain cooperatives and cold storage or packing facilities. Helps you watch storage conditions and transport timing before a harvest is lost to delay or spoilage.":
+          "Exploitations agricoles, coopératives céréalières et sites de stockage ou de conditionnement au froid. Surveillez les conditions de stockage et les délais de transport avant qu'une récolte ne soit perdue.",
+        "Trucking companies, delivery fleets and vehicle rental operators. Helps you track engine health, fuel and maintenance schedules across the whole fleet.":
+          "Entreprises de transport routier, flottes de livraison et loueurs de véhicules. Suivez l'état des moteurs, le carburant et les plannings de maintenance sur toute la flotte.",
+        "Ports, warehouses, distribution centers and freight forwarders. Helps you spot bottlenecks in queues, equipment and container flow before they cause delays.":
+          "Ports, entrepôts, centres de distribution et transitaires. Repérez les blocages dans les files d'attente, les équipements et le flux de conteneurs avant qu'ils ne causent des retards.",
+        "Utility companies, generator fleet operators and industrial energy users. Helps you watch fuel levels, overheating and consumption before an outage happens.":
+          "Fournisseurs d'énergie, exploitants de flottes de générateurs et industriels grands consommateurs d'énergie. Surveillez le carburant, la surchauffe et la consommation avant une panne.",
+        "Retail": "Commerce",
+        "Wholesalers, distributors, supermarkets, hypermarkets, retail chains and convenience stores. Helps you catch stock shortages, price or margin issues and slow moving inventory before they hurt sales.":
+          "Grossistes, distributeurs, supermarchés, hypermarchés, chaînes de magasins et commerces de proximité. Repérez les ruptures de stock, les écarts de prix ou de marge et les produits qui ne tournent pas avant qu'ils ne pèsent sur les ventes.",
+
+        /* DATA */
+        "09: Data": "09 : Données",
+        "Use what you already have.": "Utilisez ce que vous avez déjà.",
+        "SentrIA doesn't replace your infrastructure. It sits on top and turns what you already have into decisions you can defend.":
+          "SentrIA ne remplace pas votre infrastructure. Il se pose dessus et transforme ce que vous avez déjà en décisions que vous pouvez défendre.",
+        "Use your production, orders, procurement, and inventory data.":
+          "Utilisez vos données de production, commandes, achats et stocks.",
+        "Turn machine and sensor signals into operational alerts.":
+          "Transformez les signaux machines et capteurs en alertes opérationnelles.",
+        "Connect the systems already present in your technical environment.":
+          "Connectez les systèmes déjà présents dans votre environnement technique.",
+
+        /* RELIABILITY */
+        "10: Reliability": "10 : Fiabilité",
+        "Every risk comes with its reasoning.":
+          "Chaque risque vient avec son raisonnement.",
+        "Context": "Contexte",
+        "Every recommendation is linked to the exact signals and sources that triggered it.":
+          "Chaque recommandation est reliée aux signaux et sources exacts qui l'ont déclenchée.",
+        "Priority": "Priorité",
+        "The goal isn't more alerts. It's fewer, better-ranked decisions.":
+          "L'objectif n'est pas plus d'alertes. C'est moins de décisions, mieux classées.",
+        "Action": "Action",
+        "A recommendation must be understandable, actionable, and drawn from standard mitigation methods, not invented on the spot.":
+          "Une recommandation doit être compréhensible, actionnable, et issue de méthodes de mitigation courantes, pas inventée sur le moment.",
+
+        /* PROMISE */
+        "11: Promise": "11 : Promesse",
+        "Less noise. Better decisions. Measured outcomes.":
+          "Moins de bruit. De meilleures décisions. Des résultats mesurés.",
+        "See earlier.": "Voir plus tôt.",
+        "Identify weak signals before they become visible, and see the evidence behind each one.":
+          "Identifiez les signaux faibles avant qu'ils ne deviennent visibles, et voyez la preuve derrière chacun.",
+        "Understand faster.": "Comprendre plus vite.",
+        "Turn a data dashboard into a situation you can explain to your team.":
+          "Transformez un dashboard de données en situation que vous pouvez expliquer à votre équipe.",
+        "Prioritize better.": "Mieux prioriser.",
+        "Rank risks by impact, not by how loud they are.":
+          "Classez les risques par impact, pas par niveau de bruit.",
+        "Act immediately.": "Agir immédiatement.",
+        "Turn analysis into a decision, logged, and with its outcome measured.":
+          "Transformez l'analyse en décision, tracée, avec son résultat mesuré.",
+
+        /* SECURITY */
+        "Your data stays under your control.":
+          "Vos données restent sous votre contrôle.",
+        "Architecture designed for professional environments.":
+          "Architecture conçue pour les environnements professionnels.",
+        "Access and data controls.":
+          "Contrôles d'accès et des données.",
+        "Progressive integration with your infrastructure.":
+          "Intégration progressive avec votre infrastructure.",
+        "Deployment adapted to your operational constraints.":
+          "Déploiement adapté à vos contraintes opérationnelles.",
+
+        /* FAQ */
+        "12: FAQ": "12 : FAQ",
+        "The questions we get asked.": "Les questions que l'on nous pose.",
+        "Does SentrIA replace our existing tools?":
+          "SentrIA remplace-t-il nos outils existants ?",
+        "No. SentrIA sits on top of your existing data and tools, and turns them into a decision layer, with evidence, confidence, impact and outcome.":
+          "Non. SentrIA se pose au-dessus de vos données et outils existants, et les transforme en couche de décision, avec preuve, confiance, impact et résultat.",
+        "Do we need to change our infrastructure?":
+          "Devons-nous changer notre infrastructure ?",
+        "Not necessarily. We start with the data sources that are most useful for your first problem, no rip-and-replace.":
+          "Pas nécessairement. Nous commençons par les sources de données les plus utiles pour votre premier problème, sans rip-and-replace.",
+        "Who is SentrIA for?": "À qui s'adresse SentrIA ?",
+        "Teams that manage complex operations and need to defend their decisions from multiple data sources.":
+          "Aux équipes qui pilotent des opérations complexes et doivent défendre leurs décisions à partir de plusieurs sources de données.",
+        "How much does SentrIA cost?":
+          "Combien coûte SentrIA ?",
+        "It depends on the pilot scope, the data to connect and the level of integration. We define the scope and the success metric during the first demo.":
+          "Cela dépend du périmètre du pilote, des données à connecter et du niveau d'intégration. Nous définissons le périmètre et le critère de succès lors de la première démo.",
+        "Can we start with a single use case?":
+          "Peut-on commencer avec un seul cas d'usage ?",
+        "Yes. That's the recommended approach. One measurable operational problem, one pilot, one proven ROI, then expand.":
+          "Oui. C'est l'approche recommandée. Un problème opérationnel mesurable, un pilote, un ROI prouvé, puis extension.",
+
+        /* DEMO */
+        "13: Demo": "13 : Démo",
+        "Let's see where SentrIA can save you time, and defend the decision.":
+          "Voyons où SentrIA peut vous faire gagner du temps, et défendre la décision.",
+        "Book a 30-minute conversation. We start from one real operational problem in your business, not a generic presentation.":
+          "Réservez une conversation de 30 minutes. Nous partons d'un vrai problème opérationnel dans votre activité, pas d'une présentation générique.",
+        "Pick one measurable operational problem":
+          "Choisir un problème opérationnel mesurable",
+        "See how the evidence and recommendation are built":
+          "Voir comment la preuve et la recommandation sont construites",
+        "Walk through the decision and its outcome":
+          "Parcourir la décision et son résultat",
+        "Define the pilot and its success metric":
+          "Définir le pilote et son critère de succès",
+        "SentrIA Demo: 30 min": "Démo SentrIA : 30 min",
+        "LIVE AVAILABILITY": "DISPONIBILITÉS EN DIRECT",
+
+        /* FINAL CTA */
+        "The next decision may already be in your data.":
+          "La prochaine décision est peut-être déjà dans vos données.",
+        "See how SentrIA turns one operational problem into a decision you can defend, and a result you can measure.":
+          "Découvrez comment SentrIA transforme un problème opérationnel en décision défendable, et en résultat mesurable.",
+
+        /* FOOTER */
+        "The operational decision layer: evidence, confidence, impact and outcome, for every risk.":
+          "La couche de décision opérationnelle : preuve, confiance, impact et résultat, pour chaque risque.",
+        "Product": "Produit",
+        "Resources": "Ressources",
+        "Talk to the team": "Parler à l'équipe",
+        "Book a call": "Réserver un appel",
+        "The operational decision layer.": "La couche de décision opérationnelle."
+      }
+
+    };
+
+
+    /* =========================================================
+       SECTOR DATA — BOTH LANGUAGES
+    ========================================================= */
+
+    const sectorData = {
+
+      industry: {
+        en: {
+          title: "Industry",
+          description:
+            "Anticipate production deviations, downtime, and capacity constraints before they impact the flow.",
+          signals: [
+            ["Production", "Deviation detection"],
+            ["Maintenance", "Downtime risks"],
+            ["Capacity", "Future pressure"],
+            ["Quality", "Detected anomalies"]
+          ]
+        },
+        fr: {
+          title: "Industrie",
+          description:
+            "Anticipez les écarts de production, les arrêts et les contraintes de capacité avant qu'ils n'impactent le flux.",
+          signals: [
+            ["Production", "Détection des écarts"],
+            ["Maintenance", "Risques d'arrêt"],
+            ["Capacité", "Pression future"],
+            ["Qualité", "Anomalies détectées"]
+          ]
+        }
+      },
+
+      health: {
+        en: {
+          title: "Healthcare",
+          description:
+            "Help teams anticipate capacity constraints, critical resources, and high-risk situations.",
+          signals: [
+            ["Capacity", "Resource pressure"],
+            ["Flow", "Waiting times"],
+            ["Resources", "Critical availability"],
+            ["Priorities", "High-risk situations"]
+          ]
+        },
+        fr: {
+          title: "Santé",
+          description:
+            "Aidez les équipes à anticiper les contraintes de capacité, les ressources critiques et les situations à risque élevé.",
+          signals: [
+            ["Capacité", "Pression sur les ressources"],
+            ["Flux", "Temps d'attente"],
+            ["Ressources", "Disponibilité critique"],
+            ["Priorités", "Situations à risque"]
+          ]
+        }
+      },
+
+      agriculture: {
+        en: {
+          title: "Agriculture",
+          description:
+            "Combine field signals to anticipate constraints related to resources, conditions, and operations.",
+          signals: [
+            ["Resources", "Availability"],
+            ["Production", "Expected evolution"],
+            ["Conditions", "External signals"],
+            ["Logistics", "Flow constraints"]
+          ]
+        },
+        fr: {
+          title: "Agriculture",
+          description:
+            "Croisez les signaux du terrain pour anticiper les contraintes liées aux ressources, aux conditions et aux opérations.",
+          signals: [
+            ["Ressources", "Disponibilité"],
+            ["Production", "Évolution attendue"],
+            ["Conditions", "Signaux externes"],
+            ["Logistique", "Contraintes de flux"]
+          ]
+        }
+      },
+
+      transportation: {
+        en: {
+          title: "Transportation",
+          description:
+            "Identify delay risks, capacity pressure, and flow anomalies before they spread.",
+          signals: [
+            ["Delays", "Risk propagation"],
+            ["Capacity", "Network pressure"],
+            ["Vehicles", "Availability"],
+            ["Routes", "Anomalies"]
+          ]
+        },
+        fr: {
+          title: "Transport",
+          description:
+            "Identifiez les risques de retard, la pression sur la capacité et les anomalies de flux avant qu'ils ne se propagent.",
+          signals: [
+            ["Retards", "Propagation des risques"],
+            ["Capacité", "Pression réseau"],
+            ["Véhicules", "Disponibilité"],
+            ["Itinéraires", "Anomalies"]
+          ]
+        }
+      },
+
+      logistics: {
+        en: {
+          title: "Logistics",
+          description:
+            "See bottlenecks, waiting times, costs, and future risks in one place.",
+          signals: [
+            ["Bottlenecks", "Critical points"],
+            ["Waiting", "Operational time"],
+            ["Costs", "Detected deviations"],
+            ["Forecasts", "Future risks"]
+          ]
+        },
+        fr: {
+          title: "Logistique",
+          description:
+            "Visualisez les blocages, temps d'attente, coûts et risques futurs au même endroit.",
+          signals: [
+            ["Blocages", "Points critiques"],
+            ["Attente", "Temps opérationnel"],
+            ["Coûts", "Écarts détectés"],
+            ["Prévisions", "Risques futurs"]
+          ]
+        }
+      },
+
+      energy: {
+        en: {
+          title: "Energy",
+          description:
+            "Anticipate pressure, consumption anomalies, and risks that can affect your operations.",
+          signals: [
+            ["Consumption", "Deviations"],
+            ["Network", "Pressure"],
+            ["Maintenance", "Risks"],
+            ["Forecasts", "Expected evolution"]
+          ]
+        },
+        fr: {
+          title: "Énergie",
+          description:
+            "Anticipez la pression, les anomalies de consommation et les risques susceptibles d'affecter vos opérations.",
+          signals: [
+            ["Consommation", "Écarts"],
+            ["Réseau", "Pression"],
+            ["Maintenance", "Risques"],
+            ["Prévisions", "Évolution attendue"]
+          ]
+        }
+      }
+
+    };
+
+
+    /* =========================================================
+       LANGUAGE SYSTEM
+    ========================================================= */
+
+    let currentLanguage =
+      localStorage.getItem("sentria-language") ||
+      (
+        navigator.language &&
+        navigator.language.toLowerCase().startsWith("fr")
+          ? "fr"
+          : "en"
+      );
+
+
+    /*
+      Normalize text so line breaks and indentation
+      don't affect translation matching.
+    */
+
+    function normalizeText(text) {
+      return text
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+
+    /*
+      Build a reverse translation table.
+      This allows EN → FR and FR → EN without
+      modifying your HTML structure.
+    */
+
+    function getTranslationMap(language) {
+
+      if (language === "en") {
+        const map = {};
+
+        Object.entries(translations.fr).forEach(
+          ([english, french]) => {
+            map[french] = english;
+          }
+        );
+
+        return map;
+      }
+
+      return translations.fr;
+    }
+
+
+    function translatePage(language) {
+
+      const map = getTranslationMap(language);
+
+      /*
+        Translate all text nodes while preserving
+        HTML tags such as <span>.
+      */
+
+      const walker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT
+      );
+
+      const nodes = [];
+
+      while (walker.nextNode()) {
+        nodes.push(walker.currentNode);
+      }
+
+      nodes.forEach(node => {
+
+        const normalized = normalizeText(node.nodeValue);
+
+        if (!normalized) return;
+
+        if (map[normalized]) {
+
+          const original = node.nodeValue;
+
+          const leading =
+            original.match(/^\s*/)?.[0] || "";
+
+          const trailing =
+            original.match(/\s*$/)?.[0] || "";
+
+          node.nodeValue =
+            leading +
+            map[normalized] +
+            trailing;
+        }
+
+      });
+
+
+      /*
+        Update page metadata.
+      */
+
+      if (language === "fr") {
+
+        document.documentElement.lang = "fr";
+
+        document.title =
+          "SentrIA : La couche de décision opérationnelle";
+
+        document
+          .querySelector('meta[name="description"]')
+          .setAttribute(
+            "content",
+            "SentrIA montre la preuve, le niveau de confiance, l'impact et l'action recommandée pour chaque risque opérationnel. Pour que votre équipe décide plus vite et que le résultat revienne nourrir le système."
+          );
+
+      } else {
+
+        document.documentElement.lang = "en";
+
+        document.title =
+          "SentrIA: The operational decision layer";
+
+        document
+          .querySelector('meta[name="description"]')
+          .setAttribute(
+            "content",
+            "SentrIA shows the evidence, confidence, impact, and recommended action for every operational risk. So your team decides faster and the outcome feeds back."
+          );
+      }
+
+
+      /*
+        Update language buttons.
+      */
+
+      document
+        .querySelectorAll(".lang-switch button")
+        .forEach(button => {
+
+          const active =
+            button.dataset.lang === language;
+
+          button.classList.toggle(
+            "active",
+            active
+          );
+
+          button.setAttribute(
+            "aria-pressed",
+            active ? "true" : "false"
+          );
+
+        });
+
+
+      /*
+        Save language.
+      */
+
+      localStorage.setItem(
+        "sentria-language",
+        language
+      );
+
+
+      /*
+        Re-render the currently selected sector
+        in the new language.
+      */
+
+      renderSector(
+        document.querySelector(
+          ".sector-tab.active"
+        )?.dataset.sector || "industry",
+        false
+      );
+    }
+
+
+    document
+      .querySelectorAll(".lang-switch button")
+      .forEach(button => {
+
+        button.addEventListener("click", () => {
+
+          const language =
+            button.dataset.lang;
+
+          if (
+            language === currentLanguage
+          ) {
+            return;
+          }
+
+          currentLanguage = language;
+
+          translatePage(language);
+
+        });
+
+      });
+
+
+    /* =========================================================
+       SECTOR TABS
+    ========================================================= */
+
+    const sectorTabs =
+      document.querySelectorAll(".sector-tab");
+    const sectorTitle =
+      document.getElementById("sector-title");
+    const sectorDescription =
+      document.getElementById("sector-description");
+    const sectorSignals =
+      document.getElementById("sector-signals");
+
+
+    function renderSector(
+      key,
+      updateLanguage = true
+    ) {
+
+      const data =
+        sectorData[key]?.[
+          currentLanguage
+        ];
+
+      if (!data) return;
+
+      sectorTitle.textContent =
+        data.title;
+
+      sectorDescription.textContent =
+        data.description;
+
+      sectorSignals.innerHTML =
+        data.signals
+          .map(
+            ([title, description]) => `
+              <div class="sector-signal">
+                <strong>${title}</strong>
+                ${description}
+              </div>
+            `
+          )
+          .join("");
+    }
+
+
+    sectorTabs.forEach(tab => {
+
+      tab.addEventListener("click", () => {
+
+        sectorTabs.forEach(item =>
+          item.classList.remove("active")
+        );
+
+        tab.classList.add("active");
+
+        renderSector(
+          tab.dataset.sector
+        );
+
+      });
+
+    });
+
+
+    /* =========================================================
+       FIT TABS + QUICK FIT PICKER (who it's for)
+    ========================================================= */
+
+    const fitTabs =
+      document.querySelectorAll("#fit-tabs .sector-tab");
+    const quickfitPills =
+      document.querySelectorAll("#quickfit-pills .quickfit-pill");
+    const fitCards =
+      document.querySelectorAll(".fit-card");
+
+
+    function activateFit(key, shouldScroll) {
+
+      fitTabs.forEach(item => {
+        item.classList.toggle(
+          "active",
+          item.dataset.fit === key
+        );
+      });
+
+      quickfitPills.forEach(item => {
+        item.classList.toggle(
+          "active",
+          item.dataset.fit === key
+        );
+      });
+
+      fitCards.forEach(card => {
+        card.classList.toggle(
+          "is-active",
+          card.dataset.fit === key
+        );
+      });
+
+      if (shouldScroll) {
+
+        const matchingCard =
+          document.querySelector(
+            `.fit-card[data-fit="${key}"]`
+          );
+
+        if (matchingCard) {
+
+          matchingCard.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+          });
+
+        }
+
+      }
+
+    }
+
+
+    fitTabs.forEach(tab => {
+
+      tab.addEventListener("click", () => {
+        activateFit(tab.dataset.fit, false);
+      });
+
+    });
+
+
+    quickfitPills.forEach(pill => {
+
+      pill.addEventListener("click", () => {
+        activateFit(pill.dataset.fit, true);
+      });
+
+    });
+
+
+    /* =========================================================
+       FAQ
+    ========================================================= */
+
+    function initializeFAQ() {
+
+      const faqQuestions =
+        document.querySelectorAll(".faq-question");
+
+      faqQuestions.forEach(question => {
+
+        question.addEventListener("click", () => {
+
+          const answer =
+            question.nextElementSibling;
+
+          const plus =
+            question.querySelector(".faq-plus");
+
+          const isOpen =
+            answer.style.maxHeight;
+
+
+          document
+            .querySelectorAll(".faq-answer")
+            .forEach(item => {
+              item.style.maxHeight = null;
+            });
+
+
+          document
+            .querySelectorAll(".faq-plus")
+            .forEach(item => {
+              item.textContent = "+";
+            });
+
+
+          if (!isOpen) {
+
+            answer.style.maxHeight =
+              answer.scrollHeight + "px";
+
+            plus.textContent = "−";
+
+          }
+
+        });
+
+      });
+
+    }
+
+    initializeFAQ();
+
+
+    /* =========================================================
+       SMOOTH ANCHOR SCROLLING
+    ========================================================= */
+
+    document
+      .querySelectorAll('a[href^="#"]')
+      .forEach(link => {
+
+        link.addEventListener("click", event => {
+
+          const targetId =
+            link.getAttribute("href");
+
+          if (targetId === "#") return;
+
+          const target =
+            document.querySelector(targetId);
+
+          if (!target) return;
+
+          event.preventDefault();
+
+          const navHeight = 72;
+
+          const targetPosition =
+            target.getBoundingClientRect().top +
+            window.scrollY -
+            navHeight;
+
+          window.scrollTo({
+            top: targetPosition,
+            behavior: "smooth"
+          });
+
+        });
+
+      });
+
+
+    /* =========================================================
+       HERO MOUSE MOVEMENT
+    ========================================================= */
+
+    const hero =
+      document.querySelector(".hero");
+    const mockup =
+      document.querySelector(".mockup");
+
+
+    if (hero && mockup) {
+
+      hero.addEventListener(
+        "mousemove",
+        event => {
+
+          const rect =
+            hero.getBoundingClientRect();
+
+          const x =
+            (event.clientX - rect.left) /
+              rect.width -
+            .5;
+
+          const y =
+            (event.clientY - rect.top) /
+              rect.height -
+            .5;
+
+          mockup.style.transform =
+            `perspective(1200px)
+             rotateY(${x * 2.2}deg)
+             rotateX(${y * -1.5}deg)`;
+
+        }
+      );
+
+
+      hero.addEventListener(
+        "mouseleave",
+        () => {
+
+          mockup.style.transform =
+            "perspective(1200px) rotateY(0deg) rotateX(0deg)";
+
+        }
+      );
+
+    }
+
+
+    /* =========================================================
+       INITIAL LANGUAGE
+    ========================================================= */
+
+    /*
+      Start in English because this HTML is the English
+      master version. If the visitor previously selected
+      French, switch immediately to French.
+    */
+
+    if (currentLanguage === "fr") {
+      translatePage("fr");
+    } else {
+      renderSector("industry");
+    }
+
+  </script>
+
+
+  <script>
+    /* =========================================================
+       REDESIGN PASS: reveal on scroll, spotlight borders
+
+       Appended as its own block so the existing hero parallax
+       and language switcher above are untouched.
+
+       Classes are applied from JS rather than written into the
+       4569 lines of markup by hand: it keeps the diff small and
+       means a section added later is picked up automatically.
+    ========================================================= */
+    (function () {
+      var reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      /* ---- which elements get which treatment ---- */
+      var REVEAL = [
+        ".section-title",
+        ".dark-kicker",
+        ".dark-copy",
+        ".data-card",
+        ".change-card",
+        ".cockpit-list-item",
+        ".dash-card",
+        ".comparison-row",
+        ".demo-point",
+        ".footer-column"
+      ].join(",");
+
+      var LIFT = [
+        ".data-card",
+        ".change-card",
+        ".dash-card",
+        ".dash-panel"
+      ].join(",");
+
+      /* ---- lift + spotlight on cards ---- */
+      var cards = document.querySelectorAll(LIFT);
+
+      Array.prototype.forEach.call(cards, function (card) {
+        card.classList.add("lift");
+
+        if (reduced) return;
+
+        card.classList.add("spotlight");
+
+        card.addEventListener("pointermove", function (event) {
+          var rect = card.getBoundingClientRect();
+
+          card.style.setProperty(
+            "--mx",
+            ((event.clientX - rect.left) / rect.width) * 100 + "%"
+          );
+          card.style.setProperty(
+            "--my",
+            ((event.clientY - rect.top) / rect.height) * 100 + "%"
+          );
+        });
+      });
+
+      /* ---- scroll reveal, staggered per section ----
+         Without IntersectionObserver support, or with reduced
+         motion, nothing is hidden in the first place, so the page
+         simply renders as it always did. */
+      if (reduced || !("IntersectionObserver" in window)) return;
+
+      var targets = document.querySelectorAll(REVEAL);
+
+      Array.prototype.forEach.call(targets, function (el) {
+        el.classList.add("reveal");
+      });
+
+      var observer = new IntersectionObserver(
+        function (entries) {
+          /* Sort by document position so a row of cards cascades
+             left to right rather than in observer callback order,
+             which is not guaranteed. */
+          entries
+            .filter(function (entry) {
+              return entry.isIntersecting;
+            })
+            .sort(function (a, b) {
+              return (
+                a.target.compareDocumentPosition(b.target) &
+                Node.DOCUMENT_POSITION_FOLLOWING
+                  ? -1
+                  : 1
+              );
+            })
+            .forEach(function (entry, index) {
+              var el = entry.target;
+
+              /* Cap the stagger so a long list never leaves the
+                 reader waiting on the last item. */
+              var delay = Math.min(index, 6) * 40;
+
+              window.setTimeout(function () {
+                el.classList.add("is-visible");
+              }, delay);
+
+              observer.unobserve(el);
+            });
+        },
+        {
+          /* Fire slightly before the element reaches the fold so
+             it is already settling by the time it is read. */
+          rootMargin: "0px 0px -12% 0px",
+          threshold: 0.12
+        }
+      );
+
+      Array.prototype.forEach.call(targets, function (el) {
+        observer.observe(el);
+      });
+    })();
+  </script>
+
+</body>
+</html>

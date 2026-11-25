@@ -1,0 +1,21 @@
+store_id,product_name,sku,stock_qty,min_stock,sales_last_30_days,supplier_lead_days,target_days_of_inventory,shrinkage_rate,max_shrinkage_rate,pos_downtime_minutes,foot_traffic,staff_count,sales_last_7_days,sales_previous_7_days
+STORE-01,T-Shirt Basique,SKU-1001,300,50,90,7,30,1.0,2.0,0,200,10,50,55
+STORE-01,Jean Slim,SKU-1002,10,50,90,7,30,1.0,2.0,0,200,10,50,55
+STORE-01,Pull Laine,SKU-1003,60,50,90,7,30,1.0,2.0,0,200,10,50,55
+STORE-01,Chaussures Sport,SKU-1004,50,10,300,10,30,1.0,2.0,0,200,10,50,55
+STORE-01,Casquette,SKU-1005,600,50,30,7,30,1.0,2.0,0,200,10,50,55
+STORE-01,Parfum,SKU-1006,300,50,90,7,30,4.5,2.0,0,200,10,50,55
+STORE-01,Montre,SKU-1007,300,50,90,7,30,2.5,2.0,0,200,10,50,55
+STORE-01,Sac a main,SKU-1008,300,50,90,7,30,1.0,2.0,20,200,10,50,55
+STORE-01,Lunettes Soleil,SKU-1009,300,50,90,7,30,1.0,2.0,0,350,10,50,55
+STORE-01,Veste Cuir,SKU-1010,300,50,90,7,30,1.0,2.0,0,200,10,40,60
+STORE-01,Ceinture Cuir,SKU-1011,200,50,50,7,30,1.0,2.0,0,200,10,50,55
+STORE-01,Chemise Coton,SKU-1012,8,15,90,7,30,1.0,2.0,0,200,10,50,55
+STORE-01,Chaussettes,SKU-1013,1000,50,20,7,30,1.0,2.0,0,200,10,50,55
+STORE-01,Gants Hiver,SKU-1014,300,50,90,7,30,6.0,2.0,0,200,10,50,55
+STORE-01,Echarpe,SKU-1015,300,50,90,7,30,1.0,2.0,45,200,10,50,55
+STORE-01,Bonnet,SKU-1016,300,50,90,7,30,1.0,2.0,0,500,8,50,55
+STORE-01,Robe Ete,SKU-1017,300,50,90,7,30,1.0,2.0,0,200,10,20,50
+STORE-01,Short Sport,SKU-1018,300,50,90,7,30,1.0,2.0,0,200,10,50,55
+STORE-01,Polo Homme,SKU-1019,25,20,90,7,30,1.0,2.0,0,200,10,50,55
+STORE-01,Veste Pluie,SKU-1020,45,10,200,12,30,1.0,2.0,0,200,10,50,55

@@ -1,0 +1,9 @@
+medicine_name,stock_qty,min_stock,sales_last_30_days,unit_cost,expiry_date,category,critical_medicine
+Paracetamol 500mg,300,20,90,150,2027-12-01,antalgique,False
+Amoxicillin 250mg,8,20,60,380,2027-06-04,antibiotique,False
+Insulin glargine,14,10,20,8500,2027-08-23,diabete,True
+Oral rehydration salts,5,30,40,60,2027-05-15,digestif,True
+Ibuprofen 400mg,40,20,15,200,2028-03-10,antalgique,False
+Metformin 500mg,210,25,35,90,2027-04-25,diabete,True
+Artemether-lumefantrine,50,15,25,1200,2027-01-25,antipaludique,True
+Salbutamol inhaler,0,8,12,1500,2027-08-23,respiratoire,True

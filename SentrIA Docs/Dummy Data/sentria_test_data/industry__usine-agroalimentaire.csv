@@ -1,0 +1,4 @@
+Product ID,food_temp,max_food_temp,hygiene_control_passed,production_rate,target_rate
+Chambre froide C1,8,4,True,100,100
+Ligne yaourt Y2,3.5,4,False,85,100
+Cuiseur K1,2,4,True,100,100

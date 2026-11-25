@@ -1,0 +1,4 @@
+product_name,stock_qty,min_stock,sales_last_30_days,supplier_lead_days,unit_cost,last_sale_date
+Riz 5kg,4,10,60,3,4500,2026-09-27
+Conserves thon,40,5,0,3,900,2026-05-31
+Savon,30,10,15,3,400,2026-09-26

@@ -1,0 +1,3 @@
+truck_id,mileage_km,last_service_km,engine_temp,fuel_level,oil_level,tire_age_months,cargo_category,max_cargo_temp,cargo_qty,cargo_unit_value,scheduled_arrival,actual_arrival,border_wait_hours
+DK-1234-A,120000,105000,88,60,0.8,12,vaccine,8,200,5000,2026-09-27 08:00,2026-09-27 14:00,1
+DK-5678-B,80000,75000,110,15,0.8,30,dry goods,8,100,2000,2026-09-27 08:00,2026-09-27 09:00,5

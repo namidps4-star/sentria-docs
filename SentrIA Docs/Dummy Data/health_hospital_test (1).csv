@@ -1,0 +1,21 @@
+item_name,category,stock_qty,min_stock,fridge_temp,max_fridge_temp,expiry_date,unit_cost,currency
+Compresses steriles,consommable,50,20,,,,0.4,EUR
+Gants latex,consommable,15,20,,,,0.1,EUR
+Seringues 5ml,consommable,200,50,,,,0.15,EUR
+Oxygene medical,oxygene,12,20,,,,95.0,EUR
+Oxygene medical Bloc B,oxygene,25,20,,,,95.0,EUR
+Culot globulaire O-,sang,3,4,,,,150.0,EUR
+Culot globulaire A+,sang,10,4,9.4,8,2026-10-09,150.0,EUR
+Plasma frais congele,sang,8,5,6.0,8,2026-10-25,90.0,EUR
+Vaccin ROR,vaccin,30,10,4.0,8,2026-10-15,8.0,EUR
+Vaccin BCG,vaccin,5,10,5.0,8,2027-01-01,6.0,EUR
+Antivenin Vipere,antivenom,5,2,,,2026-09-01,220.0,EUR
+Antivenin Cobra,antivenom,2,3,,,2026-12-01,260.0,EUR
+Kit Reanimation,urgence,1,3,,,,45.0,EUR
+Kit Intubation,urgence,6,4,,,,60.0,EUR
+Poche NaCl 0.9%,perfusion,20,30,,,,3.5,EUR
+Poche Glucose 5%,perfusion,40,30,,,,3.8,EUR
+Masques Chirurgicaux,consommable,800,200,,,,0.05,EUR
+Champs Operatoires,consommable,60,30,,,,2.1,EUR
+Sonde Urinaire,consommable,18,15,,,,1.9,EUR
+Vaccin Tetanos,vaccin,45,15,4.5,8,2027-05-01,5.5,EUR

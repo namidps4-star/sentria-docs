@@ -1,0 +1,4 @@
+site_id,generator_id,fuel_level_pct,load_pct,rated_kw
+Site Nord,G-N,80,20,500
+Site Sud,G-S,10,90,500
+Site Est,G-E,50,50,500

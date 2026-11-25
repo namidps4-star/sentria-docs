@@ -1,0 +1,8 @@
+product_name,days_in_storage,storage_temp,max_storage_temp,scheduled_pickup,actual_pickup
+Tomates fraiches,1,15,20,2026-09-28,2026-09-28
+Laitues,4,15,20,2026-09-24,2026-09-25
+Fraises,7,15,20,2026-09-20,2026-09-21
+Bananes,2,25,20,2026-09-26,2026-09-27
+Oranges,1,15,20,2026-09-26,2026-09-27
+Mangues,1,15,20,2026-09-24,2026-09-27
+Avocats,6,26,20,2026-09-20,2026-09-23

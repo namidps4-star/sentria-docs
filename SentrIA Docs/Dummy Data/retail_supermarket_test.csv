@@ -1,0 +1,5 @@
+store_id,product_name,sku,stock_qty,min_stock,sales_last_30_days,supplier_lead_days,target_days_of_inventory,shrinkage_rate,max_shrinkage_rate,pos_downtime_minutes,foot_traffic,staff_count,sales_last_7_days,sales_previous_7_days,unit_cost,currency,expiry_date,last_sale_date
+STORE-02,Lait Demi-Ecreme,SKU-2000,100,30,90,7,30,1.0,2.0,0,300,15,60,60,0.95,EUR,2027-06-01,2026-09-25
+STORE-02,Yaourt Nature,SKU-2001,50,20,60,7,30,1.0,2.0,0,300,15,60,60,0.80,EUR,2026-09-10,2026-09-20
+STORE-02,Fromage Frais,SKU-2002,50,20,60,7,30,1.0,2.0,0,300,15,60,60,2.20,EUR,2026-10-15,2026-09-20
+STORE-02,Conserve Legumes,SKU-2003,80,20,10,7,30,1.0,2.0,0,300,15,60,60,1.10,EUR,2027-01-10,2026-06-01

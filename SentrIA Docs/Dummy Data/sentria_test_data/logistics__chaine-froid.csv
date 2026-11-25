@@ -1,0 +1,3 @@
+equipment_id,temperature,max_temperature,fuel_level,last_service_date
+Chambre froide CF-1,11,8,70,2026-09-18
+Camion frigo FR-2,7,8,60,2026-09-18

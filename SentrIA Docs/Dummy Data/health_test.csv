@@ -1,0 +1,10 @@
+medicine_name,stock_qty,min_stock,sales_last_30_days,supplier_lead_days,supplier_name,batch_number,category,critical_medicine,unit_cost,currency,fridge_temp,expiry_date,last_sale_date
+Paracetamol 500mg,200,50,60,7,PharmaDis,B1001,Antalgique,False,1.5,EUR,,2027-06-01,2026-09-20
+Insuline Rapide,5,20,30,5,PharmaDis,B1002,Insuline,True,12.0,EUR,4.0,2027-01-01,2026-09-25
+Ibuprofene 400mg,25,20,15,7,PharmaDis,B1003,Antalgique,False,2.0,EUR,,2027-03-01,2026-09-20
+Amoxicilline 500mg,80,10,300,10,PharmaDis,B1004,Antibiotique,False,3.0,EUR,,2027-05-01,2026-09-22
+Vaccin Grippe,150,20,10,7,PharmaDis,B1005,Vaccin,True,8.0,EUR,9.5,2026-12-01,2026-09-24
+Sirop Toux,40,10,5,7,PharmaDis,B1006,Antitussif,False,4.0,EUR,,2026-08-01,2026-07-01
+Collyre,60,10,5,7,PharmaDis,B1007,Ophtalmologie,False,3.5,EUR,,2026-10-10,2026-09-01
+Antihistaminique,90,10,2,7,PharmaDis,B1008,Allergie,False,2.5,EUR,,2027-01-15,2026-07-01
+Complement Vitamine,120,10,1,7,PharmaDis,B1009,Vitamine,False,5.0,EUR,,2027-08-01,2026-06-01

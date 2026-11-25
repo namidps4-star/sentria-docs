@@ -1,0 +1,3 @@
+truck_id,mileage_km,last_service_km,engine_temp,fuel_level,tire_age_months,damage_reported,estimated_repair_cost,turnaround_days_since_return,days_rented_this_month,days_available_this_month,contract_end_date
+LOC-01,40000,38000,85,60,22,True,150000,1,20,30,2026-10-05
+LOC-02,20000,19000,80,70,10,False,0,5,8,30,2026-11-27

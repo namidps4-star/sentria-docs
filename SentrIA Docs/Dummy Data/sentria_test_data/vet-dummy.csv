@@ -1,0 +1,16 @@
+medicine_name,category,batch_number,stock_qty,min_stock,sales_last_30_days,unit_cost,expiry_date,fridge_temp,bought_on_credit
+Amoxicillin 500 mg,Antibiotic,AMX-2601,120,40,60,350,2027-11-24,,no
+Ivermectin 1%,Antiparasitic,IVM-2602,8,30,90,1200,2027-08-16,,no
+Oxytetracycline LA,Antibiotic,OTC-2603,3,20,45,2500,2027-05-08,,no
+Meloxicam 20 mg/ml,Anti-inflammatory,MLX-2604,60,15,20,1800,2026-10-08,,yes
+Penicillin-streptomycin,Antibiotic,PEN-2605,45,10,12,900,2026-10-17,,no
+Albendazole 10%,Antiparasitic,ALB-2606,70,20,30,600,2026-12-04,,no
+Dexamethasone 2 mg/ml,Corticoid,DEX-2607,35,10,8,750,2026-12-29,,no
+Newcastle vaccine,Vaccine,NCV-2608,200,50,80,150,2027-02-17,5,no
+Rabies vaccine,Vaccine,RAB-2609,40,10,12,3000,2027-03-19,11.5,no
+Gumboro vaccine,Vaccine,GUM-2610,150,40,60,200,2027-01-18,-3,no
+Anthrax vaccine,Vaccine,ANT-2611,90,20,25,400,2027-04-18,,no
+Foot-and-mouth vaccine,Vaccine,FMD-2612,60,15,18,2200,2026-10-30,4,yes
+Insulin (canine),Hormone,INS-2613,14,5,6,5500,2027-01-28,9.2,no
+Vitamin B complex,Supplement,VIT-2614,90,25,30,300,2028-03-03,,no
+Sterile gauze 10x10,Consumable,GAU-2615,300,100,120,50,2028-06-11,,no

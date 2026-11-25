@@ -1,0 +1,4 @@
+Product ID,Torque [Nm],Tool wear [min],Rotational speed [rpm],production_rate,target_rate,last_maintenance_date
+Ligne L1,40,50,1500,80,100,2026-06-20
+Ligne L2,72,230,1500,95,100,2026-09-08
+Presse P3,45,60,1500,60,100,2026-05-21

@@ -1,0 +1,16 @@
+pharmacy_id,pharmacy_name,product_name,qty_shipped_last_period,qty_reordered_this_period,days_since_last_shipment,unit_cost,currency
+PH-A,Pharmacie du Centre,Paracetamol 500mg,100,15,45,1.85,EUR
+PH-B,Pharmacie Nord,Paracetamol 500mg,60,58,12,1.85,EUR
+PH-C,Pharmacie Sud,Ibuprofene 400mg,80,20,40,2.1,EUR
+PH-D,Pharmacie Est,Ibuprofene 400mg,50,10,35,2.1,EUR
+PH-E,Pharmacie Ouest,Amoxicilline 500mg,90,85,20,3.0,EUR
+PH-F,Pharmacie Gare,Amoxicilline 500mg,70,12,50,3.0,EUR
+PH-G,Pharmacie Marche,Doliprane 1000mg,120,18,33,1.6,EUR
+PH-H,Pharmacie Plage,Doliprane 1000mg,65,60,10,1.6,EUR
+PH-I,Pharmacie Centrale,Vaccin Grippe,40,6,60,8.0,EUR
+PH-J,Pharmacie Collines,Vaccin Grippe,35,5,55,8.0,EUR
+PH-K,Pharmacie Riviere,Insuline Rapide,25,22,14,12.0,EUR
+PH-L,Pharmacie Foret,Insuline Rapide,30,26,9,12.0,EUR
+PH-M,Pharmacie Vallee,Aspirine 500mg,150,20,48,1.2,EUR
+PH-N,Pharmacie Colline2,Aspirine 500mg,90,14,42,1.2,EUR
+PH-O,Pharmacie Nord2,Metformine 850mg,110,95,18,2.8,EUR

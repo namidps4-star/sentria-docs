@@ -1,0 +1,3 @@
+equipment_id,daily_cycles,max_cycles,hydraulic_pressure,fuel_level,last_service_date
+Chariot CE-01,520,500,180,60,2026-09-18
+Gerbeur GE-02,460,500,130,50,2026-08-19

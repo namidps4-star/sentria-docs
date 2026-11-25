@@ -1,0 +1,10 @@
+item_name,category,stock_qty,min_stock,fridge_temp,max_fridge_temp,expiry_date,unit_cost,currency
+Compresses steriles,consommable,50,20,,,,0.40,EUR
+Gants latex,consommable,15,20,,,,0.10,EUR
+Oxygene medical,oxygene,12,20,,,,95.00,EUR
+Culot globulaire O-,sang,3,4,,,,150.00,EUR
+Culot globulaire A+,sang,10,4,9.4,8,2026-10-09,150.00,EUR
+Vaccin ROR,vaccin,30,10,4.0,8,2026-10-15,8.00,EUR
+Antivenin Vipere,antivenom,5,2,,,2026-09-01,220.00,EUR
+Kit Reanimation,urgence,1,3,,,,45.00,EUR
+Poche NaCl 0.9%,perfusion,20,30,,,,3.50,EUR

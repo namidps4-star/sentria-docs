@@ -1,0 +1,7 @@
+pharmacy_id,pharmacy_name,product_name,qty_shipped_last_period,qty_reordered_this_period,days_since_last_shipment,unit_cost,currency
+PH-A,Pharmacie du Centre,Paracetamol 500mg,100,15,45,1.85,EUR
+PH-B,Pharmacie Nord,Paracetamol 500mg,60,58,12,1.85,EUR
+PH-C,Pharmacie Sud,Ibuprofene 400mg,80,20,40,2.10,EUR
+PH-D,Pharmacie Est,Ibuprofene 400mg,50,10,35,2.10,EUR
+PH-E,Pharmacie Ouest,Amoxicilline 500mg,90,85,20,3.00,EUR
+PH-F,Pharmacie Gare,Amoxicilline 500mg,70,12,50,3.00,EUR

@@ -1,0 +1,4 @@
+equipment_id,daily_cycles,max_cycles,hydraulic_pressure,fuel_level,avg_wait_hours,last_service_date
+Grue quai GQ-1,480,500,190,70,10,2026-09-18
+Portique RTG-2,300,500,120,40,2,2026-08-14
+Cavalier CAV-3,200,500,180,12,5,2026-09-23

@@ -1,0 +1,6 @@
+store_id,product_name,stock_qty,min_stock,sales_last_30_days,unit_cost
+Magasin A,Riz 5kg,200,10,30,8
+Magasin B,Riz 5kg,3,10,60,8
+Magasin C,Riz 5kg,0,10,30,8
+Magasin A,Huile 1L,2,10,60,3
+Magasin B,Huile 1L,1,10,60,3

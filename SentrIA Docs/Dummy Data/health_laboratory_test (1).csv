@@ -1,0 +1,16 @@
+reagent_name,stock_qty,unit_cost,currency,expiry_date
+Reactif A,16,4.2,EUR,2027-06-01
+Reactif B,50,3.8,EUR,2027-06-01
+Solution de calibration,9,18.0,EUR,2026-10-19
+Cassette TDR,8,2.5,EUR,2026-11-01
+Tampon,100,0.5,EUR,2027-01-01
+Reactif Glucose,3,5.0,EUR,2026-09-20
+Reactif Cholesterol,40,6.5,EUR,2027-08-01
+Reactif CRP,12,9.2,EUR,2026-10-05
+Reactif Troponine,5,22.0,EUR,2026-10-12
+Milieu de culture,25,3.1,EUR,2027-01-20
+Colorant Gram,60,1.8,EUR,2027-11-01
+Controle qualite niveau 1,7,14.0,EUR,2026-10-08
+Controle qualite niveau 2,6,14.0,EUR,2026-10-08
+Reactif HbA1c,10,11.0,EUR,2026-09-30
+Reactif Groupage ABO,20,7.5,EUR,2027-03-01
