@@ -4,6 +4,8 @@
 
 Tag every box once, when it arrives. The phone says what the box is. The tag then lets the RFID reader find it without anyone opening a carton or aiming at a code.
 
+![Six drawings: the boxes arrive, one is shown to the phone, SentrIA checks, each box gets a tag, the reader counts them, the first to expire goes in front](images/04-delivery-to-rfid/drawing-en.png)
+
 ## The six steps
 
 | Step | What happens | Tool | In SentrIA |

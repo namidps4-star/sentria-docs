@@ -4,6 +4,8 @@
 
 Étiquetez chaque boîte une seule fois, à son arrivée. Le téléphone dit ce qu’est la boîte. L’étiquette permet ensuite au lecteur RFID de la retrouver, sans ouvrir de carton ni viser un code.
 
+![Six dessins : les boîtes arrivent, on en montre une au téléphone, SentrIA vérifie, chaque boîte reçoit une étiquette, le lecteur les compte, la première à périmer se met devant](images/04-delivery-to-rfid/drawing-fr.png)
+
 ## Les six étapes
 
 | Étape | Ce qui se passe | Outil | Dans SentrIA |
